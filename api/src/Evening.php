@@ -39,13 +39,13 @@ final readonly class Evening
     public function check(mixed $answers): array
     {
         if (!\is_array($answers) || array_diff_key($answers, $this->options)) {
-            throw new Refused('Diese Antworten gehören nicht zu diesem Abend.', 422);
+            throw new Refused('other-answers', 422);
         }
         $checked = [];
         foreach ($this->options as $question => $options) {
             $answer = $answers[$question] ?? null;
             if (!\in_array($answer, $options, true)) {
-                throw new Refused('Bitte beantworte jede Frage.', 422);
+                throw new Refused('answer-missing', 422);
             }
             $checked[$question] = $answer;
         }

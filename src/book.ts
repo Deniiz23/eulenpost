@@ -1,11 +1,11 @@
 import { drafts } from './drafts';
 import { button, element } from './element';
 import { EVENINGS, formatEpisodes, formatLongDay, totals } from './evenings';
-import { type GameState, isFinished, leaders, possessive } from './game';
+import { type GameState, isFinished, leaders } from './game';
 import { shrinkPhoto } from './photo';
 import { query } from './query';
 import { DEMO } from './storage';
-import { fill, STORY } from './story';
+import { fill, list, possessive, TEXT } from './text';
 
 /** As on the server, see `Book.php`. */
 const LONGEST_TEXT = 280;
@@ -72,10 +72,10 @@ export function createBook(first: GameState, save: (path: string, body: unknown)
     area.addEventListener('change', async () => {
       try {
         await handIn();
-        note.textContent = refusals.get(name) ?? (area.value.trim() ? 'Steht im Buch.' : '');
+        note.textContent = refusals.get(name) ?? (area.value.trim() ? TEXT.book.saved : '');
       } catch (problem) {
         console.warn(problem);
-        note.textContent = `${STORY.unreachable} Dein Text ist gespeichert und fliegt später los.`;
+        note.textContent = TEXT.book.delayed;
       }
     });
     return element('label', 'field', element('span', '', label), area, note);
@@ -85,7 +85,7 @@ export function createBook(first: GameState, save: (path: string, body: unknown)
 
   const picture = (evening: number, player: number, version: string) => {
     const image = element('img');
-    Object.assign(image, { src: DEMO === null ? `/api/evenings/${evening + 1}/photos/${player}?v=${version}` : version, alt: `Foto von ${state.names[player]}` });
+    Object.assign(image, { src: DEMO === null ? `/api/evenings/${evening + 1}/photos/${player}?v=${version}` : version, alt: fill(TEXT.book.photoOf, { name: state.names[player]! }) });
     return image;
   };
 
@@ -93,18 +93,18 @@ export function createBook(first: GameState, save: (path: string, body: unknown)
     const version = state.book.evenings[evening]!.photos[me];
     const input = element('input', 'visually-hidden');
     Object.assign(input, { type: 'file', accept: 'image/*' });
-    const caption = element('span', '', version ? 'Anderes Foto' : 'Foto einkleben');
+    const caption = element('span', '', version ? TEXT.book.otherPhoto : TEXT.book.addPhoto);
     const label = element('label', version ? 'photo' : 'photo is-empty', ...(version ? [picture(evening, me, version)] : []), caption, input);
     const note = element('small', 'field-note', message);
     note.role = 'status';
     const paste = async (image: () => Promise<Blob>) => {
       input.disabled = true;
-      note.textContent = 'Der Leim trocknet …';
+      note.textContent = TEXT.book.gluing;
       try {
         state = await save(`evenings/${evening + 1}/photo`, await image());
         // Replaces only the photo: rendering the whole page would interrupt typing in the fields below.
         const hadFocus = place.contains(document.activeElement);
-        const renewed = ownPhoto(evening, state.book.evenings[evening]!.photos[me] ? 'Klebt fest.' : 'Abgelöst.');
+        const renewed = ownPhoto(evening, state.book.evenings[evening]!.photos[me] ? TEXT.book.glued : TEXT.book.removed);
         place.replaceWith(renewed);
         if (hadFocus) renewed.querySelector('input')!.focus({ preventScroll: true });
       } catch (problem) {
@@ -112,7 +112,7 @@ export function createBook(first: GameState, save: (path: string, body: unknown)
         note.textContent = reason;
         input.disabled = false;
         if (place.isConnected && dialog.open) return;
-        trouble = `Das Foto für Abend ${evening + 1} klebt noch nicht. ${reason}`;
+        trouble = fill(TEXT.book.photoFailed, { evening: evening + 1, reason });
         if (dialog.open) parchment.querySelector('h1')!.after(takeTrouble()!);
       }
     };
@@ -120,7 +120,7 @@ export function createBook(first: GameState, save: (path: string, body: unknown)
       const [file] = input.files ?? [];
       if (file) void paste(() => shrinkPhoto(file));
     });
-    const remove = version ? [button('Foto ablösen', 'link photo-remove', () => paste(async () => new Blob([], { type: 'image/jpeg' })))] : [];
+    const remove = version ? [button(TEXT.book.removePhoto, 'link photo-remove', () => paste(async () => new Blob([], { type: 'image/jpeg' })))] : [];
     const place = element('div', 'photo-place', label, note, ...remove);
     return place;
   };
@@ -143,10 +143,10 @@ export function createBook(first: GameState, save: (path: string, body: unknown)
     const filled = state.book.evenings.filter(({ written: by }) => by.includes(true)).length;
     const { length } = EVENINGS;
     return [
-      element('h1', 'book-title', fill(STORY.book.title, totals())),
-      element('p', 'book-names', state.names.join(' und ')),
-      element('p', 'book-hint', isFinished(state) ? STORY.book.opened : fill(STORY.book.sealed, { name: other() })),
-      element('p', 'book-count', filled === 0 ? 'Noch sind alle Seiten leer.' : `${filled} von ${length} Abenden ${filled === 1 ? 'ist' : 'sind'} schon beschrieben.`),
+      element('h1', 'book-title', fill(TEXT.book.title, totals())),
+      element('p', 'book-names', list(state.names)),
+      element('p', 'book-hint', isFinished(state) ? TEXT.book.opened : fill(TEXT.book.sealed, { name: other() })),
+      element('p', 'book-count', filled === 0 ? TEXT.book.empty : fill(filled === 1 ? TEXT.book.oneWritten : TEXT.book.written, { written: filled, count: length })),
     ];
   };
 
@@ -161,17 +161,17 @@ export function createBook(first: GameState, save: (path: string, body: unknown)
     const ownQuestion = evening.questions[me];
     const ownAnswer = evening.answers[theirs];
     return [
-      element('h1', '', `Abend ${index + 1}`),
+      element('h1', '', fill(TEXT.evening.name, { evening: index + 1 })),
       element('p', 'book-day', `${formatLongDay(EVENINGS[index]!)}, ${formatEpisodes(EVENINGS[index]!)}`),
       element('div', 'photos', ownPhoto(index), ...(photo ? [element('div', 'photo-place', element('div', 'photo', picture(index, theirs, photo), element('span', '', other())))] : [])),
-      field('Dein Satz zu diesem Abend', `${path}/sentence`, evening.sentences[me] ?? null, 'Was bleibt von heute?'),
-      ...(sentence ? [written(`${possessive(other())} Satz`, sentence)] : []),
-      ...(!isOpen && evening.written[theirs] ? [sealed(`${other()} hat hier schon etwas hinterlassen.`)] : []),
-      ...(question ? [element('div', 'riddle', written(`${other()} fragt dich`, question), field('Deine Antwort', `${path}/answer`, evening.answers[me] ?? null, 'Ganz ehrlich …', question))] : []),
+      field(TEXT.book.sentence, `${path}/sentence`, evening.sentences[me] ?? null, TEXT.book.sentenceHint),
+      ...(sentence ? [written(fill(TEXT.book.theirSentence, { names: possessive(other()) }), sentence)] : []),
+      ...(!isOpen && evening.written[theirs] ? [sealed(fill(TEXT.book.theyWrote, { name: other() }))] : []),
+      ...(question ? [element('div', 'riddle', written(fill(TEXT.book.asks, { name: other() }), question), field(TEXT.book.answer, `${path}/answer`, evening.answers[me] ?? null, TEXT.book.answerHint, question))] : []),
       element(
         'div',
         'riddle',
-        ...(ownAnswer ? [written(`Deine Geheimfrage an ${other()}`, ownQuestion!), written(`${other()} antwortet`, ownAnswer)] : [field(`Deine Geheimfrage an ${other()}`, `${path}/question`, ownQuestion ?? null, 'Hast du eigentlich …')]),
+        ...(ownAnswer ? [written(fill(TEXT.book.question, { name: other() }), ownQuestion!), written(fill(TEXT.book.answers, { name: other() }), ownAnswer)] : [field(fill(TEXT.book.question, { name: other() }), `${path}/question`, ownQuestion ?? null, TEXT.book.questionHint)]),
       ),
     ];
   };
@@ -181,31 +181,31 @@ export function createBook(first: GameState, save: (path: string, body: unknown)
     const own = wishes[me] ?? null;
     if (!isFinished(state)) {
       return [
-        element('h1', '', STORY.book.makeWish),
-        element('p', '', fill(STORY.book.rules, { name: other() })),
-        field('Dein Wunsch', 'wish', own, 'Ich wünsche mir …'),
-        ...(wished[1 - me] ? [sealed(fill(STORY.book.theirWish, { names: possessive(other()) }))] : []),
+        element('h1', '', TEXT.book.makeWish),
+        element('p', '', fill(TEXT.book.rules, { name: other() })),
+        field(TEXT.book.yourWish, 'wish', own, TEXT.book.wishHint),
+        ...(wished[1 - me] ? [sealed(fill(TEXT.book.theirWish, { names: possessive(other()) }))] : []),
       ];
     }
     const winners = leaders(state);
-    const lines = winners.map((player) => written(`${possessive(state.names[player]!)} Wunsch`, wishes[player] ?? 'Der Zettel ist leer. Dann darf der Wunsch jetzt laut gesagt werden.'));
+    const lines = winners.map((player) => written(fill(TEXT.book.wishOf, { names: possessive(state.names[player]!) }), wishes[player] ?? TEXT.book.noWish));
     return [
-      element('h1', '', winners.length > 1 ? STORY.book.wishes : STORY.book.wish),
+      element('h1', '', winners.length > 1 ? TEXT.book.wishes : TEXT.book.wish),
       ...lines,
-      element('p', '', winners.length > 1 ? 'Ihr habt beide gewonnen, also erfüllt ihr euch die Wünsche gegenseitig.' : winners[0] === me ? `${other()} erfüllt ihn dir.` : `Den erfüllst du, ${mine()}.`),
-      ...(own && !winners.includes(me) ? [element('p', 'book-hint', 'Dein eigener Wunsch bleibt dein Geheimnis.')] : []),
+      element('p', '', winners.length > 1 ? TEXT.book.bothGrant : winners[0] === me ? fill(TEXT.book.theyGrant, { name: other() }) : fill(TEXT.book.youGrant, { name: mine() })),
+      ...(own && !winners.includes(me) ? [element('p', 'book-hint', TEXT.book.keptSecret)] : []),
     ];
   };
 
   const render = () => {
     const content = page === COVER ? showCover() : page === wishPage() ? showWish() : showEvening(page - 1);
-    const back = button('Zurück', 'link', () => turnTo(page - 1));
+    const back = button(TEXT.book.back, 'link', () => turnTo(page - 1));
     const isRead = page === wishPage() && isFinished(state);
-    const on = button(page === COVER ? 'Aufschlagen' : isRead ? 'Von vorn' : 'Weiter', 'link', () => turnTo(isRead ? COVER : page + 1));
+    const on = button(page === COVER ? TEXT.book.open : isRead ? TEXT.book.restart : TEXT.book.next, 'link', () => turnTo(isRead ? COVER : page + 1));
     // Hidden buttons keep their space, so the others never move.
     back.classList.toggle('is-away', page === COVER);
     on.classList.toggle('is-away', page === wishPage() && !isRead);
-    const actions = element('div', 'tip-actions', back, button('Schließen', 'link', () => dialog.close()), on);
+    const actions = element('div', 'tip-actions', back, button(TEXT.tips.close, 'link', () => dialog.close()), on);
     parchment.replaceChildren(element('section', page === COVER ? 'tip-page book-cover' : 'tip-page', ...content, actions));
     const heading = parchment.querySelector('h1')!;
     heading.tabIndex = -1;

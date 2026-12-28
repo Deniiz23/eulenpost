@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { colourOf, expect, fillIn, open, playUntilFinale, story, test } from './app';
+import { colourOf, expect, fillIn, open, playUntilFinale, TEXT, test } from './app';
 
 const NIGHT = '2027-02-08T22:30:00+01:00';
 const solve = async (page: Page, choices: readonly number[]) => {
@@ -11,7 +11,7 @@ const heading = (page: Page) => page.locator('#countdown');
 const overview = (page: Page) => page.locator('#overview');
 /** Fails if still pictures have replaced the 3D scene. They play the same ceremony, so the other checks would still pass. */
 const expectScene = (page: Page) => expect(page.locator('body')).not.toHaveClass(/is-still/);
-const WINNER = story.cup.winner.replace('{name}', 'Clara');
+const WINNER = TEXT.cup.winner.replace('{name}', 'Clara');
 
 test.beforeEach(async ({ request, page }) => {
   await playUntilFinale(request);
@@ -54,7 +54,7 @@ test('a tap skips it, and a tie has two winners', async ({ page }) => {
   // The app ignores a tap in the first second, it could be the second half of a double tap.
   await page.waitForTimeout(1200);
   await page.locator('#skip').click();
-  await expect(heading(page)).toHaveText(story.cup.tie);
+  await expect(heading(page)).toHaveText(TEXT.cup.tie);
   await expect(page.locator('.hourglass-points')).toHaveText(['170', '170']);
 });
 
@@ -63,7 +63,7 @@ test('a reload during the ceremony reveals nothing, and it can be started again'
   await solve(page, [0, 0, 0, 0]);
   await expect(overview(page)).toHaveAttribute('data-ceremony', 'flight', { timeout: 45_000 });
   await page.reload();
-  await expect(heading(page)).toHaveText(story.cup.open);
+  await expect(heading(page)).toHaveText(TEXT.cup.open);
   await expect(page.locator('.hourglass-points')).toHaveText(['130', '130']);
   await expect(page.locator('#book-open')).toBeHidden();
   await expect(overview(page)).not.toHaveAttribute('data-houses');

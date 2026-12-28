@@ -40,7 +40,8 @@ export const endScene = () => {
     console.warn(error);
   }
 };
-if (DEMO !== null && storage.get(SCENE_KEY) !== DEMO) {
+// Another language is another scene too.
+if (DEMO !== null && storage.get(SCENE_KEY) !== location.search) {
   for (const [key] of storage.entries()) storage.set(key, undefined);
-  storage.set(SCENE_KEY, DEMO);
+  storage.set(SCENE_KEY, location.search);
 }

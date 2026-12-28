@@ -13,11 +13,11 @@ describe('evenings', () => {
     arrange(evenings);
     expect(EVENINGS.flatMap(({ episodes }) => episodes)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(EVENINGS.map(({ worth }) => worth)).toEqual([10, 10, 10, 10, 10, 10, 20]);
-    expect(totals()).toEqual({ abende: 'sieben Abende', folgen: 'acht Folgen' });
+    expect(totals()).toMatchObject({ evenings: 'sieben Abende', abende: 'sieben Abende', episodes: 'acht Folgen' });
 
     arrange(evenings.slice(-2));
     expect(EVENINGS.map(({ worth }) => worth)).toEqual([10, 20]);
-    expect(totals()).toEqual({ abende: 'zwei Abende', folgen: 'zwei Folgen' });
+    expect(totals()).toMatchObject({ evenings: 'zwei Abende', folgen: 'zwei Folgen' });
   });
 
   it('counts calendar days, not hours', () => {
@@ -43,7 +43,7 @@ describe('evenings', () => {
 
   it('formats dates in German', () => {
     expect(formatLongDay(first)).toBe('Freitag, 25. Dezember');
-    expect(formatTime(first)).toBe('20 Uhr');
+    expect(formatTime(first)).toBe('20:00 Uhr');
     expect(formatTime({ ...first, start: '2026-12-25T19:30:00' })).toBe('19:30 Uhr');
     expect(formatEpisodes(first)).toBe('Folgen 1 und 2');
     expect(formatEpisodes(second)).toBe('Folge 3');

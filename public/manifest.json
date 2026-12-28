@@ -1,7 +1,6 @@
 {
   "name": "Eulenpost",
   "short_name": "Eulenpost",
-  "lang": "de",
   "scope": "/",
   "display": "standalone",
   "background_color": "#070b1c",

@@ -43,7 +43,7 @@ final readonly class Game
         $answers = $this->evening($number)->check($answers);
         $this->store->exclusively(function () use ($player, $number, $answers): void {
             if ($this->isClosed($number, $this->store->tips())) {
-                throw new Refused('Die Tipps für diesen Abend sind schon versiegelt.');
+                throw new Refused('tips-sealed');
             }
             $this->store->saveTips($number, $player, $answers, $this->now);
         });
@@ -54,7 +54,7 @@ final readonly class Game
         $evening = $this->evening($number);
         // Otherwise the solution would give the missing tips away.
         if (!$this->isClosed($number, $this->store->tips())) {
-            throw new Refused('Erst müssen beide getippt haben.');
+            throw new Refused('tips-missing');
         }
         $this->store->saveSolution($number, $evening->check($answers), $this->now);
     }
@@ -78,7 +78,7 @@ final readonly class Game
 
     public function evening(int $number): Evening
     {
-        return $this->evenings[$number] ?? throw new Refused('Diesen Abend gibt es nicht.', 404);
+        return $this->evenings[$number] ?? throw new Refused('no-evening', 404);
     }
 
     /**

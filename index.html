@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -12,31 +12,31 @@
     <link rel="apple-touch-icon" href="/icons/icon-180.png" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="{{appName}}" />
+    <meta name="apple-mobile-web-app-title" content="Eulenpost" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>{{title}}</title>
-    <!-- Eule nach „Day 20 - Snowy Owl“ (https://sketchfab.com/3d-models/day-20-snowy-owl-745c105544784b9a80bbec49cccd1580) von Lilly! (https://sketchfab.com/LillyanneTr), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Gefieder, Flügel und Texturen verändert. Mond: NASA CGI Moon Kit (https://svs.gsfc.nasa.gov/4720). -->
+    <title data-text="title">Eulenpost</title>
+    <!-- Owl based on "Day 20 - Snowy Owl" (https://sketchfab.com/3d-models/day-20-snowy-owl-745c105544784b9a80bbec49cccd1580) by Lilly! (https://sketchfab.com/LillyanneTr), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), plumage, wings and textures modified. Moon: NASA CGI Moon Kit (https://svs.gsfc.nasa.gov/4720). -->
   </head>
   <body>
-    <canvas id="stage" role="img" aria-label="{{scene.picture}}"></canvas>
+    <canvas id="stage" role="img" data-label="scene.picture"></canvas>
     <p id="status" class="visually-hidden" role="status"></p>
 
     <button id="start" class="veil" type="button" disabled>
-      <span id="start-label">{{scene.loading}}</span>
-      <small>Mit Ton ist es noch schöner</small>
+      <span id="start-label" data-text="scene.loading"></span>
+      <small data-text="scene.withSound"></small>
     </button>
     <button id="open" class="veil" type="button" hidden>
-      <span>{{scene.open}}</span>
+      <span data-text="scene.open"></span>
     </button>
-    <button id="replay" class="quiet replay" type="button" hidden>{{scene.replay}}</button>
+    <button id="replay" class="quiet replay" type="button" data-text="scene.replay" hidden></button>
 
-    <dialog id="letter" class="letter" aria-label="Einladung">
+    <dialog id="letter" class="letter" data-label="letter.label">
       <article id="parchment" class="parchment">
         <section id="letter-page">
           <h1 id="greeting"></h1>
           <div id="paragraphs"></div>
           <p id="signature" class="signature"></p>
-          <button id="turn" class="turn" type="button">Zu unseren Abenden</button>
+          <button id="turn" class="turn" type="button" data-text="letter.turn"></button>
         </section>
         <section id="schedule-page" hidden>
           <h1 id="schedule-title" tabindex="-1"></h1>
@@ -44,7 +44,7 @@
           <p id="schedule-hint"></p>
           <button id="accept" class="accept" type="button">
             <img src="/textures/seal.webp" alt="" width="512" height="512" />
-            <span>Ich nehme an</span>
+            <span data-text="letter.accept"></span>
           </button>
         </section>
       </article>
@@ -55,7 +55,7 @@
       <article id="tips-parchment" class="parchment"></article>
     </dialog>
 
-    <dialog id="book" class="letter" aria-label="Unser Buch">
+    <dialog id="book" class="letter" data-label="book.name">
       <article id="book-parchment" class="parchment"></article>
     </dialog>
 
@@ -66,23 +66,23 @@
         <p id="day"></p>
       </div>
       <div id="scores" class="scores" hidden>
-        <img id="cup" class="cup" src="/textures/house-cup.webp" alt="{{cup.name}}" width="594" height="760" loading="lazy" hidden />
+        <img id="cup" class="cup" src="/textures/house-cup.webp" data-alt="cup.name" width="594" height="760" loading="lazy" hidden />
       </div>
       <ol id="candles" class="candles"></ol>
       <p id="tips-note" class="tips-note" role="status" hidden></p>
       <div class="side-ways">
         <button id="tips-open" class="quiet quiet-first" type="button" hidden></button>
         <button id="book-open" class="quiet" type="button" hidden></button>
-        <button id="ceremony-again" class="quiet" type="button" hidden>Noch einmal feiern</button>
-        <button id="again" class="quiet" type="button" disabled>Einladung ansehen</button>
+        <button id="ceremony-again" class="quiet" type="button" data-text="ceremony.again" hidden></button>
+        <button id="again" class="quiet" type="button" data-text="game.invitation" disabled></button>
       </div>
-      <p class="credit">Eule nach <a href="https://sketchfab.com/3d-models/day-20-snowy-owl-745c105544784b9a80bbec49cccd1580" target="_blank" rel="noopener">„Snowy Owl“ von Lilly!</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, verändert</p>
+      <p class="credit"><span data-text="credit.owl"></span> <a href="https://sketchfab.com/3d-models/day-20-snowy-owl-745c105544784b9a80bbec49cccd1580" target="_blank" rel="noopener" data-text="credit.name"></a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <span data-text="credit.changed"></span></p>
     </main>
-    <button id="skip" class="skip" type="button" hidden>Zum Überspringen tippen</button>
-    <button id="home" class="corner corner-left" type="button" aria-label="Zurück zu unseren Abenden" hidden>
+    <button id="skip" class="skip" type="button" data-text="scene.skip" hidden></button>
+    <button id="home" class="corner corner-left" type="button" data-label="game.back" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7" /></svg>
     </button>
-    <button id="sound" class="corner sound" type="button" aria-pressed="false" aria-label="Musik und Klänge" hidden>
+    <button id="sound" class="corner sound" type="button" aria-pressed="false" data-label="scene.sound" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M9 17.5V5.5l10-2v12" />
         <ellipse cx="6.5" cy="17.5" rx="2.6" ry="2" />

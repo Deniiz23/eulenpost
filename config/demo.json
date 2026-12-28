@@ -1,76 +1,17 @@
 {
-  "names": [
-    "Clara",
-    "Moritz"
+  "names": ["Clara", "Moritz"],
+  "houses": ["rubies", "emeralds"],
+  "hits": [
+    [3, 1],
+    [1, 3],
+    [2, 2],
+    [4, 2],
+    [2, 4],
+    [1, 1],
+    [2, 2]
   ],
-  "houses": [
-    "rubies",
-    "emeralds"
-  ],
-  "evenings": [
-    {
-      "hits": [
-        3,
-        1
-      ],
-      "sentences": [
-        "Du hast beim ersten Zauber meine Hand zerquetscht.",
-        "Nach zehn Minuten war das Popcorn leer."
-      ]
-    },
-    {
-      "hits": [
-        1,
-        3
-      ],
-      "question": "In welches Haus hätte der Hut dich gesteckt, als du elf warst?",
-      "answer": "Slytherin. Aber nur wegen der Schals."
-    },
-    {
-      "hits": [
-        2,
-        2
-      ],
-      "sentences": [
-        "Regen draußen, Tee drinnen, und du hast an der falschen Stelle gelacht.",
-        null
-      ],
-      "photo": "/stills/owl-wide.webp"
-    },
-    {
-      "hits": [
-        4,
-        2
-      ],
-      "question": "Welchen Zauber würdest du als Erstes an mir ausprobieren?",
-      "answer": "Einen, der die Kekse holt."
-    },
-    {
-      "hits": [
-        2,
-        4
-      ],
-      "sentences": [
-        null,
-        "Heute war ich vor dir auf dem Sofa."
-      ]
-    },
-    {
-      "hits": [
-        1,
-        1
-      ]
-    },
-    {
-      "hits": [
-        2,
-        2
-      ]
-    }
-  ],
-  "wishes": [
-    "Ein ganzer Sonntag im Bett, und du machst die Pfannkuchen.",
-    "Ein Wochenende am Meer, nur wir zwei."
-  ],
-  "reply": "Das verrate ich dir heute Abend auf dem Sofa."
+  "photo": {
+    "evening": 3,
+    "src": "/stills/owl-wide.webp"
+  }
 }

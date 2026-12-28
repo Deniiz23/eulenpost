@@ -11,7 +11,7 @@ use Eulenpost\Store;
 
 require __DIR__.'/../vendor/autoload.php';
 
-const COOKIE = 'schluessel';
+const COOKIE = 'key';
 
 $data = getenv('DATA_DIR') ?: __DIR__.'/../var';
 $method = $_SERVER['REQUEST_METHOD'];
@@ -27,7 +27,7 @@ $send = static function (int $status, mixed $body = null): never {
     exit;
 };
 
-$isLink = 'GET' === $method && str_starts_with($path, '/ich/');
+$isLink = 'GET' === $method && str_starts_with($path, '/owl/');
 // No redirect to /: an app on the iPhone home screen starts at the address it was added from, and it does not share cookies with Safari.
 $open = static function () use ($send): never {
     $page = getenv('SITE_DIR').'/index.html';
@@ -48,7 +48,7 @@ $remember = static function (string $key): void {
 // CSRF protection: browsers send these content types to another origin only after a CORS preflight.
 $readBody = static function (string $type) use ($send): string {
     if ($type !== ($_SERVER['CONTENT_TYPE'] ?? '')) {
-        $send(415, ['error' => 'Das passt hier nicht.']);
+        $send(415, ['error' => 'wrong-type']);
     }
 
     return (string) file_get_contents('php://input');
@@ -63,7 +63,7 @@ try {
 
     // The personal link remembers the player. A wrong one still opens the app, as an invitation without the game.
     if ($isLink) {
-        $key = trim(substr($path, \strlen('/ich/')), '/');
+        $key = trim(substr($path, \strlen('/owl/')), '/');
         if (null !== $playerWith($key)) {
             $remember($key);
         }
@@ -81,7 +81,7 @@ try {
         $send(200, $setup->stateFor($player));
     }
 
-    $player ?? $send(401, ['error' => 'Öffne zuerst deinen persönlichen Link.']);
+    $player ?? $send(401, ['error' => 'stranger']);
     $now = new DateTimeImmutable();
     $plan = $store->plan();
     $game = new Game(Evening::all($plan['evenings']), array_column($players, 'name'), $store, $now);
@@ -100,7 +100,7 @@ try {
     if ('POST' === $method) {
         // An old tab may still show the other player, after both links were opened in one browser.
         if (isset($_GET['player']) && (string) $player !== $_GET['player']) {
-            throw new Refused('Hier ist gerade jemand anderes angemeldet. Öffne deinen persönlichen Link neu.');
+            throw new Refused('other-player');
         }
         $isPhoto = 1 === preg_match('~^/api/evenings/(\d+)/photo$~', $path, $match);
         $body = $isPhoto ? $readBody('image/jpeg') : $readJson();
@@ -111,18 +111,18 @@ try {
             1 === preg_match('~^/api/evenings/(\d+)/(sentence|question|answer)$~', $path, $match) => $book->write($player, (int) $match[1], $match[2], $body['text'] ?? null, $body['question'] ?? null),
             1 === preg_match('~^/api/evenings/(\d+)/tips$~', $path, $match) => $game->submitTips($player, (int) $match[1], $body),
             1 === preg_match('~^/api/evenings/(\d+)/solution$~', $path, $match) => $game->enterSolution((int) $match[1], $body),
-            default => $send(404, ['error' => 'Nicht gefunden.']),
+            default => $send(404, ['error' => 'not-found']),
         };
     } elseif ('GET' !== $method || '/api/state' !== $path) {
-        $send(404, ['error' => 'Nicht gefunden.']);
+        $send(404, ['error' => 'not-found']);
     }
     $send(200, $game->stateFor($player) + ['houses' => array_column($players, 'house'), 'plan' => $plan, 'book' => $book->stateFor($player)]);
 } catch (Refused $refused) {
-    $send($refused->status, ['error' => $refused->getMessage()]);
+    $send($refused->status, ['error' => $refused->getMessage()] + $refused->values);
 } catch (Throwable $error) {
     error_log((string) $error);
     if ($isLink) {
         $open();
     }
-    $send(500, ['error' => 'Da ist etwas schiefgegangen. Versuch es gleich noch einmal.']);
+    $send(500, ['error' => 'broken']);
 }

@@ -40,9 +40,9 @@ final class HttpTest extends TestCase
 
     public function testThePersonalLinkRemembersThePlayer(): void
     {
-        [$status, $body, $headers] = $this->request('GET', '/ich/key-2/');
+        [$status, $body, $headers] = $this->request('GET', '/owl/key-2/');
         self::assertSame([200, 'The app'], [$status, $body]);
-        self::assertMatchesRegularExpression('/Set-Cookie: schluessel=key-2;.*HttpOnly; SameSite=Lax/i', $headers);
+        self::assertMatchesRegularExpression('/Set-Cookie: key=key-2;.*HttpOnly; SameSite=Lax/i', $headers);
 
         [$status, $body] = $this->request('GET', '/api/state', 'key-2');
         self::assertSame(200, $status);
@@ -56,7 +56,7 @@ final class HttpTest extends TestCase
         [$status, $body, $headers] = $this->request('POST', '/api/setup', body: json_encode(SetupTest::entries()));
         self::seat();
         self::assertSame(200, $status);
-        self::assertStringContainsString('Set-Cookie: schluessel='.json_decode($body, true)['players'][0]['key'].';', $headers);
+        self::assertStringContainsString('Set-Cookie: key='.json_decode($body, true)['players'][0]['key'].';', $headers);
     }
 
     public function testOnlyTheFirstPlayerSeesAndChangesTheSetup(): void
@@ -75,7 +75,7 @@ final class HttpTest extends TestCase
 
     public function testAWrongLinkStillOpensTheInvitation(): void
     {
-        [$status, $body, $headers] = $this->request('GET', '/ich/key-2%20');
+        [$status, $body, $headers] = $this->request('GET', '/owl/key-2%20');
         self::assertSame([200, 'The app'], [$status, $body]);
         self::assertStringNotContainsString('Set-Cookie', $headers);
     }
@@ -130,7 +130,7 @@ final class HttpTest extends TestCase
     {
         $answer = file_get_contents('http://'.self::$host.$path, context: stream_context_create(['http' => [
             'method' => $method,
-            'header' => ["Cookie: schluessel=$key", "Content-Type: $type"],
+            'header' => ["Cookie: key=$key", "Content-Type: $type"],
             'content' => $body,
             'ignore_errors' => true,
             'follow_location' => 0,

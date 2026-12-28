@@ -5,7 +5,7 @@ import { query } from './query';
 import { CALM, CEREMONY, ceremonyAt, DOORS_TAKE, WAVE } from './scene/finale';
 import type { Stage } from './scene/stage';
 import { storage } from './storage';
-import { STORY } from './story';
+import { TEXT } from './text';
 
 const KEY = 'ceremony-seen';
 let seenNow = false;
@@ -103,11 +103,11 @@ export function holdCeremony(
       if (passed(plan.doors) && !calm) voice()?.doors(DOORS_TAKE);
       if (passed(plan.arrive)) {
         page.dataset.ceremony = 'hall';
-        title(STORY.ceremony.evenings);
+        title(TEXT.ceremony.evenings);
       }
       if (passed(plan.breath)) {
         page.dataset.ceremony = 'breath';
-        title(STORY.ceremony.finale);
+        title(TEXT.ceremony.finale);
         voice()?.snuff(WAVE);
       }
       if (passed(plan.breath + WAVE)) voice()?.heartbeat();

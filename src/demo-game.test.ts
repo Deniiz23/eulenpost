@@ -7,14 +7,14 @@ const solutionOf = (saved: ReturnType<typeof begin>, player: number) => saved.ev
 
 describe('the game of the demo', () => {
   it('begins with an invitation nobody has answered, days before the first evening', () => {
-    const saved = begin('einladung', now);
+    const saved = begin('invitation', now);
     expect(tell(saved)).toMatchObject({ accepted: false, points: [0, 0] });
     expect(daysUntil(number(saved.plan.evenings)[0]!, now)).toBe(4);
     expect(begin('nonsense', now)).toEqual(saved);
   });
 
   it('hides the tips of the host until the guest has sealed too', async () => {
-    const saved = begin('tippspiel', now);
+    const saved = begin('tips', now);
     const tonight = () => tell(saved).evenings[3]!;
     expect(daysUntil(number(saved.plan.evenings)[3]!, now)).toBe(0);
     expect(tonight()).toMatchObject({ closed: false, submitted: [true, false], tips: [null, null] });
@@ -46,7 +46,7 @@ describe('the game of the demo', () => {
   });
 
   it('keeps what the guest writes, and the host answers', async () => {
-    const saved = begin('buch', now);
+    const saved = begin('book', now);
     await enter(saved, 'evenings/4/answer', { text: ' Den mit den Keksen. ' });
     await enter(saved, 'evenings/4/question', { text: 'Tee oder Kakao?' });
     await enter(saved, 'evenings/4/sentence', { text: ' ' });

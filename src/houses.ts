@@ -1,7 +1,7 @@
-import { STORY } from './story';
+import type { TEXT } from './text';
 
-/** A house, named after the gems in its hourglass. What it is called in this story is in `config/story.json`. */
-export type House = keyof typeof STORY.houses;
+/** A house, named after the gems in its hourglass. What it is called in this story is in `config/en.json`. */
+export type House = keyof typeof TEXT.houses;
 
 /** What glows on the page in the colour of a house: red, green and blue for `rgb()`. */
 export const GLOWS: Readonly<Record<House, string>> = {

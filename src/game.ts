@@ -2,7 +2,7 @@ import { EVENINGS } from './evenings';
 import type { House } from './houses';
 import type { Plan } from './plan';
 import { DEMO } from './storage';
-import { fill, STORY } from './story';
+import { fill, named, TEXT } from './text';
 
 const mostPoints = () => EVENINGS.reduce((sum, { questions, worth }) => sum + questions.length * worth, 0);
 
@@ -53,8 +53,7 @@ export function phaseOf({ closed, solution, submitted }: EveningState, me: numbe
   return submitted[me] ? 'waiting' : 'open';
 }
 
-/** The player who has set up the game writes the texts, so `{ich}` is the first one. */
-export const withNames = (text: string, [ich, gast]: readonly string[]) => fill(text, { ich: ich!, gast: gast! });
+export const withNames = (text: string, names: readonly string[]) => fill(text, named(names));
 
 export const pointsFor = (tips: Answers | null | undefined, solution: Answers | null, worth = 10) =>
   solution && tips ? worth * Object.keys(solution).filter((question) => tips[question] === solution[question]).length : 0;
@@ -111,10 +110,8 @@ export const formatGains = (state: Pick<GameState, 'names' | 'evenings'>, index:
 /** The first evening with a question from the other player that waits for my answer, or -1. */
 export const askedEvening = ({ me, book }: Pick<GameState, 'me' | 'book'>) => book.evenings.findIndex(({ questions, answers }) => questions[1 - me] && !answers[me]);
 
-/** `Claras`, `Moritz’` */
-export const possessive = (name: string) => (/[sßxz]$/i.test(name) ? `${name}’` : `${name}s`);
-
-const UNREACHABLE = `${STORY.unreachable} Versuch es gleich noch einmal.`;
+/** The sentence for a refusal. A proxy in between answers with something else. */
+const complaint = ({ error, ...values }: { error?: string } = {}) => fill((TEXT.errors as Record<string, string>)[error ?? ''] ?? TEXT.errors.unreachable, values);
 
 /** Sends a request to the server. The message of a refusal can be shown to the player, `cause` holds the HTTP status. */
 export async function request<Answer = GameState>(path: string, body?: unknown, patience = body instanceof Blob ? 60_000 : 8000): Promise<Answer> {
@@ -127,10 +124,9 @@ export async function request<Answer = GameState>(path: string, body?: unknown, 
       body: body instanceof Blob ? body : JSON.stringify(body),
     }),
   }).catch((cause: unknown) => {
-    throw new Error(UNREACHABLE, { cause });
+    throw new Error(TEXT.errors.unreachable, { cause });
   });
-  // A proxy in between answers with HTML.
   const answer = await response.json().catch(() => undefined);
-  if (!response.ok || !answer) throw new Error(answer?.error ?? UNREACHABLE, { cause: response.status });
+  if (!response.ok || !answer) throw new Error(complaint(answer), { cause: response.status });
   return answer;
 }

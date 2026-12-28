@@ -1,21 +1,14 @@
 import { createBook, pageOf, wishPage } from './book';
 import { type Ceremony, verdict } from './ceremony';
 import { EVENINGS, totals } from './evenings';
-import { askedEvening, ceremonySteps, formatGains, gainsOf, type GameState, gemLevels, isFinished, leaders, pendingEvenings, type Phase, phaseOf, possessive, request, solvedEvenings } from './game';
+import { askedEvening, ceremonySteps, formatGains, gainsOf, type GameState, gemLevels, isFinished, leaders, pendingEvenings, type Phase, phaseOf, request, solvedEvenings } from './game';
 import { GLOWS, type House } from './houses';
 import { query } from './query';
-import { fill, inWords, STORY } from './story';
+import { fill, inWords, possessive, TEXT } from './text';
 import { createTipSheet } from './tip-sheet';
 
 /** Milliseconds between two requests for what the other player did. */
 const REFRESH = 15_000;
-
-const ACTIONS: Record<Phase, string> = {
-  open: 'Tipps abgeben',
-  waiting: 'Meine Tipps ansehen',
-  sealed: 'Tipps auflösen',
-  solved: 'Ergebnis ansehen',
-};
 
 interface TableEvents {
   onChange(): void;
@@ -80,37 +73,37 @@ export function createGameTable(first: GameState, { onChange, onOpen, onTurn, on
 
   const standing = () => {
     if (isFinished(state)) return '';
-    if (selected === LAST) return ` ${STORY.cup.missing}`;
+    if (selected === LAST) return TEXT.cup.missing;
     const [first, tie] = leaders({ points: shownPoints() }).map((player) => state.names[player]!);
-    return tie ? ' Insgesamt steht es unentschieden.' : ` Insgesamt führt ${first}.`;
+    return tie ? TEXT.game.tie : fill(TEXT.game.leads, { name: first! });
   };
 
   const praise = () => {
     const [first, tie] = leaders(state);
-    return tie === undefined ? fill(STORY.cup.winner, { name: state.names[first!]! }) : STORY.cup.tie;
+    return tie === undefined ? fill(TEXT.cup.winner, { name: state.names[first!]! }) : TEXT.cup.tie;
   };
   const winningHouses = () => leaders(state).map((player) => state.houses[player]!);
   const wishers = () => leaders(state).filter((player) => state.book.wished[player]);
 
   const closing = () => {
     const [first, second] = wishers();
-    if (second !== undefined) return STORY.cup.wishes;
-    if (first !== undefined) return fill(STORY.cup.wish, { names: possessive(state.names[first]!) });
-    return fill(STORY.cup.total, { points: state.points[0]! + state.points[1]!, ...totals() });
+    if (second !== undefined) return TEXT.cup.wishes;
+    if (first !== undefined) return fill(TEXT.cup.wish, { names: possessive(state.names[first]!) });
+    return fill(TEXT.cup.total, { points: state.points[0]! + state.points[1]!, ...totals() });
   };
 
   const notes = (phase: Phase) => {
     const other = state.names[1 - state.me]!;
     const evening = state.evenings[selected]!;
     const { length } = EVENINGS[selected]!.questions;
-    const asks = `${inWords(length).replace(/^./, (letter) => letter.toUpperCase())} ${length > 1 ? 'Fragen' : 'Frage'}`;
+    const asks = fill(length > 1 ? TEXT.game.questions : TEXT.game.oneQuestion, { count: inWords(length).replace(/^./, (letter) => letter.toUpperCase()) });
     const isNew = !state.evenings.some(({ submitted }) => submitted[state.me]);
-    const rules = selected === LAST ? 'Im Finale zählt jeder Treffer doppelt. ' : isNew ? `${asks} zum Abend, zehn Punkte je Treffer. ` : '';
+    const rules = selected === LAST ? `${TEXT.game.double} ` : isNew ? `${asks} ` : '';
     return {
-      open: rules + (evening.submitted[1 - state.me] ? `${other} hat schon getippt.` : 'Geheim, bis beide versiegelt haben.'),
-      waiting: `Versiegelt. Jetzt fehlt noch ${other}.`,
-      sealed: 'Beide haben versiegelt. Nach der Folge löst ihr zusammen auf.',
-      solved: selected !== LAST || !isFinished(state) ? `${selected === LAST && isVeiled() ? 'Aufgelöst' : formatGains(state, selected)}.${standing()}` : `${formatGains(state, selected)}.\n${closing()}`,
+      open: rules + (evening.submitted[1 - state.me] ? fill(TEXT.game.theyAreReady, { name: other }) : TEXT.game.secret),
+      waiting: fill(TEXT.game.theyAreMissing, { name: other }),
+      sealed: TEXT.game.bothAreReady,
+      solved: selected !== LAST || !isFinished(state) ? `${selected === LAST && isVeiled() ? TEXT.game.isSolved : `${formatGains(state, selected)}.`} ${standing()}`.trim() : `${formatGains(state, selected)}.\n${closing()}`,
     }[phase];
   };
 
@@ -121,15 +114,15 @@ export function createGameTable(first: GameState, { onChange, onOpen, onTurn, on
       glass.style.setProperty('--below', String(below));
       // The zero of this typeface looks like a ring, so zero points stay empty.
       glass.querySelector('.hourglass-points')!.textContent = String(points[player] || '');
-      glass.querySelector('.hourglass-unit')!.textContent = points[player] ? 'Punkte' : 'Keine Punkte';
+      glass.querySelector('.hourglass-unit')!.textContent = points[player] ? TEXT.game.points : TEXT.game.noPoints;
     });
 
   /** Where the book opens, and what calls for it. */
   const bookmark = () => {
     const asked = askedEvening(state);
-    if (asked !== -1) return { label: `${state.names[1 - state.me]} fragt dich etwas`, page: pageOf(asked) };
-    if (selected === LAST && isFinished(state) && wishers().length) return { label: STORY.book.wish, page: wishPage() };
-    return { label: 'Unser Buch', page: pageOf(selected) };
+    if (asked !== -1) return { label: fill(TEXT.book.asksSomething, { name: state.names[1 - state.me]! }), page: pageOf(asked) };
+    if (selected === LAST && isFinished(state) && wishers().length) return { label: TEXT.book.wish, page: wishPage() };
+    return { label: TEXT.book.name, page: pageOf(selected) };
   };
 
   /** The ceremony while it runs. It paints the hourglasses and the heading itself. */
@@ -202,7 +195,7 @@ export function createGameTable(first: GameState, { onChange, onOpen, onTurn, on
     const waits = isOver && !isGiven;
     if (waits && !award) onAwaited();
     const calls = isOver && isGiven && bookmark().page === wishPage();
-    openButton.textContent = waits ? 'Zur Siegerehrung' : ACTIONS[phase];
+    openButton.textContent = waits ? TEXT.ceremony.start : TEXT.game[phase];
     openButton.disabled = waits && award !== undefined;
     // The sheet would show the solution before the ceremony can.
     openButton.hidden = selected === LAST && isVeiled() && !isOver;
@@ -214,7 +207,7 @@ export function createGameTable(first: GameState, { onChange, onOpen, onTurn, on
     bookButton.classList.toggle('quiet-first', calls);
     againButton.hidden = !(isOver && isGiven);
     // Setting the same text again would make screen readers repeat it.
-    const text = waits ? (award ? STORY.ceremony.soon : STORY.cup.ready) : notes(phase);
+    const text = waits ? (award ? TEXT.ceremony.soon : TEXT.cup.ready) : notes(phase);
     if (note.textContent !== text) note.textContent = text;
     // Once it is given, the cup keeps its place, whatever evening the page shows.
     const stands = isFinished(state) && !isVeiled();
@@ -223,7 +216,7 @@ export function createGameTable(first: GameState, { onChange, onOpen, onTurn, on
     if (isOver && isGiven) page.dataset.houses = leaders(state).join(' ');
     else delete page.dataset.houses;
     if (isOver && !isCounting) {
-      heading.textContent = isGiven ? praise() : STORY.cup.open;
+      heading.textContent = isGiven ? praise() : TEXT.cup.open;
     }
     // While the ceremony runs, it leads the scene.
     if (!award) onCup(cup, stands ? winningHouses() : undefined);

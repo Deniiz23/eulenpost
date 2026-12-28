@@ -17,7 +17,7 @@ import { query } from './query';
 import type { Award, Stage, StageEvents } from './scene/stage';
 import { createStill } from './scene/still';
 import { DEMO } from './storage';
-import { fill, STORY } from './story';
+import { fill, named, remember, speak, TEXT, translatePage } from './text';
 
 /** Milliseconds the invitation waits for the server of the game. */
 const PATIENCE = 2500;
@@ -30,6 +30,8 @@ const CANDLES = { wait: 0.7, each: 0.24 };
 
 /** What the stroke through an evening behind us sounds like. The stylesheet draws it as long. */
 const STROKE = { letters: 12, seconds: 0.55 };
+
+translatePage();
 
 const startButton = query<HTMLButtonElement>('#start');
 const startLabel = query('#start-label');
@@ -68,18 +70,18 @@ const quill: Quill = {
   lift: () => sounds?.lift(),
 };
 /** Who writes to whom, and what. Until the server knows, the owl writes the proposal to anybody. */
-let names: Record<'ich' | 'gast', string> = STORY.unnamed;
+let names: readonly string[] = [TEXT.unnamed.me, TEXT.unnamed.guest];
 let words: Letter = propose(new Date()).letter;
 
 /** Puts the letter on its first page and the evenings on the second. The ones behind us will be crossed out. */
 const compose = () => {
-  const tell = (text: string) => fill(text, { ...names, ...totals() });
+  const tell = (text: string) => fill(text, { ...named(names), ...totals() });
   const paragraphs = words.text.split(/\s*\n\s*/).map((text) => [element('p'), tell(text)] as const);
   query('#paragraphs').replaceChildren(...paragraphs.map(([paragraph]) => paragraph));
   const evenings = EVENINGS.map((evening, i) => {
     const [day, episodes] = [element('span'), element('span')];
     const isOver = game?.solved().includes(i) || (!game?.pending().includes(i) && daysUntil(evening, new Date()) < 0);
-    const item = element('li', '', day, episodes, ...(isOver ? [element('span', 'visually-hidden', ', vorbei'), element('span', 'stroke')] : []));
+    const item = element('li', '', day, episodes, ...(isOver ? [element('span', 'visually-hidden', TEXT.letter.over), element('span', 'stroke')] : []));
     return { item, lines: [[day, formatShortDay(evening)], [episodes, formatEpisodes(evening)]] as const };
   });
   query('#plan').replaceChildren(...evenings.map(({ item }) => item));
@@ -91,9 +93,9 @@ const compose = () => {
     schedule: createWriting(
       schedulePage,
       [
-        [query('#schedule-title'), tell(STORY.evenings)],
+        [query('#schedule-title'), tell(TEXT.evening.all)],
         ...evenings.flatMap(({ lines }) => lines),
-        [query('#schedule-hint'), times.length > 1 ? 'Die Uhrzeit verraten dir die Kerzen' : `Immer gegen ${times[0]}`],
+        [query('#schedule-hint'), times.length > 1 ? TEXT.letter.differs : fill(TEXT.letter.always, { time: times[0]! })],
       ],
       quill,
       60,
@@ -108,7 +110,7 @@ const events: StageEvents = {
   onWingbeat: (strength) => sounds?.wingbeat(strength),
   onArrival: () => {
     sounds?.hoot();
-    status.textContent = STORY.scene.arrival;
+    status.textContent = TEXT.scene.arrival;
     openButton.hidden = false;
     openButton.focus();
   },
@@ -193,10 +195,13 @@ const sendAcceptance = () => request('acceptance', {}).then(acceptance.arrive, c
 const joinGame = async () => {
   try {
     const state = await request('state', undefined, PATIENCE);
+    // The game can be in another language than this browser. Once the owl is on its way, it only changes with the next visit.
+    if (DEMO === null && startButton.classList.contains('is-leaving')) remember(state.plan.language);
+    else if (DEMO === null && speak(state.plan.language)) return await new Promise<never>(() => {});
     // Before the game, which counts on the evenings.
     arrange(state.plan.evenings);
     overview.arrange();
-    [names, words] = [{ ich: state.names[0]!, gast: state.names[1]! }, state.plan.letter];
+    [names, words] = [state.names, state.plan.letter];
     game = createGameTable(state, {
       onChange: () => overview.refresh(),
       onOpen(beforeAward) {
@@ -361,7 +366,7 @@ const accept = async () => {
   answered = true;
   homeButton.hidden = true;
   acceptButton.disabled = true;
-  letterStatus.textContent = 'Angenommen.';
+  letterStatus.textContent = TEXT.letter.accepted;
   sounds?.stamp();
 
   await burnPage(parchment, schedulePage.querySelectorAll<HTMLElement>('.word, .stroke, #accept span'), (sheet, seal) => {
@@ -427,6 +432,6 @@ dialog.addEventListener('close', () => {
   }
 });
 
-startLabel.textContent = 'Tippe, um zu beginnen';
+startLabel.textContent = TEXT.scene.start;
 startButton.disabled = false;
 againButton.disabled = false;

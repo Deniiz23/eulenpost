@@ -20,7 +20,7 @@
 	}
 
 	# The game. Everything else is the static app.
-	@game path /api/* /ich/*
+	@game path /api/* /owl/*
 	handle @game {
 		root /srv/api/public
 		rewrite /index.php

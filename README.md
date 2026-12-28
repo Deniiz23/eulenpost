@@ -29,9 +29,9 @@ I made this web app as a present. "Eulenpost" is German for owl post, and the in
 
 | The owl arrives | The letter writes itself | One candle per evening |
 |---|---|---|
-| ![A snowy owl with a letter in its beak in front of a castle at night](docs/owl.webp) | ![A handwritten letter in German on parchment](docs/letter.webp) | ![Overview with seven candles, two hourglasses and the date of the next episode](docs/overview.webp) |
+| ![A snowy owl with a letter in its beak in front of a castle at night](docs/owl.webp) | ![A handwritten letter on parchment](docs/letter.webp) | ![Overview with seven candles, two hourglasses and the date of the next episode](docs/overview.webp) |
 
-The app itself is in German only.
+The app speaks English and German. You choose the language when you set up the game.
 
 ## Written by AI
 
@@ -67,7 +67,7 @@ composer --working-dir=api install
 npm run api
 ```
 
-Then open `/einrichten`. Enter two names, pick a house for each, and you get a personal link for both of you. Everything else on that page is filled in already: the letter, seven evenings on the days the episodes come out in Germany, and four questions for each. Once the season is over, the evenings start on one of the next Mondays.
+Then open `/setup`. Enter two names, pick a house for each, and you get a personal link for both of you. At the top you can switch between English and German, for the page and for the invitation. Everything else is filled in already: the letter, seven evenings on the days the episodes come out in Germany, and four questions for each. Once the season has begun, they start on one of the next Mondays instead, one a week.
 
 Whoever opens that page first sets up the game, and anyone who knows a personal link can play as that person. So keep the app in your home network or put a login in front of it.
 
@@ -78,9 +78,10 @@ Whoever opens that page first sets up the game, and anyone who knows a personal 
 
 ## Make it your own
 
-You don't need to touch any code for this. On the page `/einrichten`, whoever set up the game can change
+You don't need to touch any code for this. On the page `/setup`, whoever set up the game can change
 
 - names and houses. The hourglasses, candles, banners and fireworks follow
+- the language
 - the letter, with a preview next to it
 - the number of evenings (two to eight), their dates and episodes
 - the questions of the guessing game and their answers
@@ -89,14 +90,16 @@ You don't need to touch any code for this. On the page `/einrichten`, whoever se
 
 You can move a date at any time, and evenings that have passed are crossed out in the letter. Once one of you has sealed a guess for an evening, its questions stay as they are, and so does the number of evenings.
 
-For anything beyond that, fork it. The defaults and the remaining texts are in files. Run `npm run build` again after a change.
+For anything beyond that, fork it. The defaults and all texts are in files. Run `npm run build` again after a change.
 
 | File | Contents |
 |---|---|
-| `config/story.json` | the default letter, the names of the houses and the other texts of the story |
-| `config/evenings.json` | the release dates, the default evenings and questions |
+| `config/en.json`, `config/de.json` | every text of the app, with the default letter and questions |
+| `config/evenings.json` | the release dates and which questions belong to which evening |
 | `config/demo.json` | the made-up game of the demo |
 | `public/audio/title.mp3` | your own music instead of the waltz (ignored by Git) |
+
+To add a language, copy `config/en.json`, translate it and list the new file in [`src/text.ts`](src/text.ts), where `possessive` also needs to know how the language says "Clara's". The build and the tests tell you if a text is missing.
 
 To rebuild models, pictures or sounds, see [`tools/README.md`](tools/README.md) (in German). [`CLAUDE.md`](CLAUDE.md) describes how the code is organised, also in German.
 
@@ -110,7 +113,7 @@ composer --working-dir=api install --no-dev
 docker compose -f deploy/compose.yaml up -d
 ```
 
-This serves the app at `http://localhost:8082`, and `/einrichten` sets it up. Your phones only reach it if you put the address of the computer in front of the last command, for example `LISTEN=192.168.1.10:8082`. Do that before you set up the game, so the personal links are right.
+This serves the app at `http://localhost:8082`, and `/setup` sets it up. Your phones only reach it if you put the address of the computer in front of the last command, for example `LISTEN=192.168.1.10:8082`. Do that before you set up the game, so the personal links are right.
 
 Everything you set up, the links, tips and photos are in the Docker volume `eulenpost_data`. To start over, stop the app with `docker compose -f deploy/compose.yaml down -v`, which deletes all of them. `--no-dev` removes PHPUnit, so run `composer --working-dir=api install` before you test again.
 

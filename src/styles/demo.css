@@ -19,12 +19,13 @@ nav {
   border-top: 1px solid rgb(243 207 138 / 28%);
 }
 
-nav a {
+nav a,
+nav button {
   display: grid;
   place-items: center;
   min-height: 2.75rem;
-  padding: 0 0.4rem;
-  font-size: 1.0625rem;
+  padding: 0 0.3rem;
+  font-size: min(1.0625rem, 4.4vw);
   font-style: italic;
   color: #dfe6ee;
   text-decoration: none;
@@ -37,7 +38,7 @@ nav a[aria-current] {
   text-underline-offset: 0.3em;
 }
 
-nav a:focus-visible {
+nav :focus-visible {
   outline: 2px solid var(--candle);
   outline-offset: -4px;
 }
