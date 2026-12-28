@@ -29,7 +29,9 @@ Ich habe diese Web-App als Geschenk gebaut. Die Einladung läuft im Browser des 
 
 | Die Eule kommt an | Der Brief schreibt sich selbst | Eine Kerze je Abend |
 |---|---|---|
-| ![Eine Schneeeule mit einem Brief im Schnabel vor einem Schloss bei Nacht](docs/owl.webp) | ![Ein handgeschriebener Brief auf Pergament](docs/letter.webp) | ![Übersicht mit sieben Kerzen, zwei Stundengläsern und dem Termin der nächsten Folge](docs/overview.webp) |
+| ![Eine Schneeeule mit einem Brief im Schnabel vor einem Schloss bei Nacht](docs/owl.webp) | ![Ein handgeschriebener Brief auf Pergament](docs/letter.de.webp) | ![Übersicht mit sieben Kerzen, zwei Stundengläsern und dem Termin der nächsten Folge](docs/overview.de.webp) |
+
+Die App spricht Deutsch und Englisch. Die Sprache wählst du beim Einrichten.
 
 ## Von KI geschrieben
 
@@ -65,7 +67,7 @@ composer --working-dir=api install
 npm run api
 ```
 
-Öffne dann `/einrichten`. Trag zwei Namen ein und wähle für beide ein Haus. Danach bekommt jeder von euch einen persönlichen Link. Alles andere auf der Seite ist schon ausgefüllt: der Brief, sieben Abende an den Tagen, an denen die Folgen in Deutschland erscheinen, und je vier Fragen. Ist die Staffel vorbei, beginnen die Abende an einem der nächsten Montage.
+Öffne dann `/setup`. Trag zwei Namen ein und wähle für beide ein Haus. Danach bekommt jeder von euch einen persönlichen Link. Oben schaltest du zwischen Deutsch und Englisch um, für die Seite und für die Einladung. Alles andere ist schon ausgefüllt: der Brief, sieben Abende an den Tagen, an denen die Folgen in Deutschland erscheinen, und je vier Fragen. Ist die Staffel vorbei, beginnen die Abende an einem der nächsten Montage.
 
 Wer diese Seite zuerst öffnet, legt das Spiel an, und wer einen persönlichen Link kennt, kann als diese Person spielen. Lass die App also im Heimnetz oder setze einen Login davor.
 
@@ -76,25 +78,28 @@ Wer diese Seite zuerst öffnet, legt das Spiel an, und wer einen persönlichen L
 
 ## Anpassen
 
-Dafür musst du keinen Code anfassen. Wer das Spiel angelegt hat, ändert auf der Seite `/einrichten`
+Dafür musst du keinen Code anfassen. Wer das Spiel angelegt hat, ändert auf der Seite `/setup`
 
 - Namen und Häuser. Stundengläser, Kerzen, Banner und Feuerwerk richten sich danach
+- die Sprache
 - den Brief, mit Vorschau daneben
 - die Zahl der Abende (zwei bis acht), ihre Termine und Folgen
 - die Fragen des Tippspiels und ihre Antworten
 
-<p align="center"><img src="docs/setup.webp" width="600" alt="Die Einrichtungsseite: zwei Namen, je vier Stundengläser zur Auswahl und der Brief mit einer Vorschau auf Pergament"></p>
+<p align="center"><img src="docs/setup.de.webp" width="600" alt="Die Einrichtungsseite: zwei Namen, je vier Stundengläser zur Auswahl und der Brief mit einer Vorschau auf Pergament"></p>
 
 Termine kannst du jederzeit verschieben, und vergangene Abende sind im Brief durchgestrichen. Sobald einer von euch für einen Abend Tipps versiegelt hat, stehen dessen Fragen und die Zahl der Abende fest.
 
-Wer mehr will, forkt das Repo. Die Vorgaben und die übrigen Texte stehen in Dateien. Nach einer Änderung einmal `npm run build` ausführen.
+Wer mehr will, forkt das Repo. Die Vorgaben und alle Texte stehen in Dateien. Nach einer Änderung einmal `npm run build` ausführen.
 
 | Datei | Inhalt |
 |---|---|
-| `config/story.json` | der vorgegebene Brief, die Namen der Häuser und die übrigen Texte der Geschichte |
-| `config/evenings.json` | die Erscheinungstage, die vorgegebenen Abende und Fragen |
+| `config/de.json`, `config/en.json` | alle Texte der App, auch der vorgegebene Brief und die Fragen |
+| `config/evenings.json` | die Erscheinungstage und welche Fragen zu welchem Abend gehören |
 | `config/demo.json` | das erfundene Spiel der Demo |
 | `public/audio/title.mp3` | eigene Musik statt des Walzers (von Git ignoriert) |
+
+Für eine weitere Sprache kopierst du `config/en.json`, übersetzt sie und trägst die neue Datei in [`src/text.ts`](src/text.ts) ein. Dort braucht auch `possessive` die Regel für „Claras“ in dieser Sprache. Fehlt ein Text, melden das Build und Tests.
 
 Wie du Modelle, Bilder oder Töne neu erzeugst, steht in [`tools/README.md`](tools/README.md). Den Aufbau des Codes beschreibt [`CLAUDE.md`](CLAUDE.md).
 
@@ -108,7 +113,7 @@ composer --working-dir=api install --no-dev
 docker compose -f deploy/compose.yaml up -d
 ```
 
-Die App läuft dann unter `http://localhost:8082`, eingerichtet wird sie unter `/einrichten`. Eure Handys erreichen sie nur, wenn du die Adresse des Rechners vor den letzten Befehl setzt, zum Beispiel `LISTEN=192.168.1.10:8082`. Mach das vor dem Einrichten, dann stimmen auch die persönlichen Links.
+Die App läuft dann unter `http://localhost:8082`, eingerichtet wird sie unter `/setup`. Eure Handys erreichen sie nur, wenn du die Adresse des Rechners vor den letzten Befehl setzt, zum Beispiel `LISTEN=192.168.1.10:8082`. Mach das vor dem Einrichten, dann stimmen auch die persönlichen Links.
 
 Alles Eingerichtete, die Links, Tipps und Fotos liegen im Docker-Volume `eulenpost_data`. Für einen Neuanfang beendest du die App mit `docker compose -f deploy/compose.yaml down -v`. Das löscht sie alle. `--no-dev` entfernt PHPUnit. Führe vor dem nächsten Testlauf `composer --working-dir=api install` aus.
 
