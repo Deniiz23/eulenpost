@@ -67,7 +67,7 @@ composer --working-dir=api install
 npm run api
 ```
 
-Öffne dann `/setup`. Trag zwei Namen ein und wähle für beide ein Haus. Danach bekommt jeder von euch einen persönlichen Link. Oben schaltest du zwischen Deutsch und Englisch um, für die Seite und für die Einladung. Alles andere ist schon ausgefüllt: der Brief, sieben Abende an den Tagen, an denen die Folgen in Deutschland erscheinen, und je vier Fragen. Ist die Staffel vorbei, beginnen die Abende an einem der nächsten Montage.
+Öffne dann `/setup`. Trag zwei Namen ein und wähle für beide ein Haus. Danach bekommt jeder von euch einen persönlichen Link. Oben schaltest du zwischen Deutsch und Englisch um, für die Seite und für die Einladung. Alles andere ist schon ausgefüllt: der Brief, sieben Abende an den Tagen, an denen die Folgen in Deutschland erscheinen, und je vier Fragen. Hat die Staffel schon begonnen, starten eure Abende an einem der nächsten Montage, einer pro Woche.
 
 Wer diese Seite zuerst öffnet, legt das Spiel an, und wer einen persönlichen Link kennt, kann als diese Person spielen. Lass die App also im Heimnetz oder setze einen Login davor.
 

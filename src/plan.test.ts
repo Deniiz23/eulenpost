@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { chosenDay, FINALE, follow, LIMITS, move, type PlannedEvening, propose, resize, QUESTIONS, restart, spread, translatePlan } from './plan';
+import { chosenDay, FINALE, follow, LIMITS, move, type PlannedEvening, propose, proposeNew, resize, QUESTIONS, restart, spread, translatePlan } from './plan';
 import { TEXTS } from './text';
 
+const before = new Date('2026-12-21T12:00');
 const monday = new Date('2026-12-28T21:00');
 
 describe('the plan', () => {
@@ -11,10 +12,13 @@ describe('the plan', () => {
   it('proposes the evenings on which the episodes come out', () => {
     expect(startsOf(propose(new Date('2026-12-01T12:00')).evenings)).toEqual(RELEASES);
     expect(startsOf(propose(new Date('2027-02-08T20:00')).evenings)).toEqual(RELEASES);
+    expect(startsOf(proposeNew(new Date('2026-12-25T20:00')).evenings)).toEqual(RELEASES);
   });
 
-  it('proposes one evening a week from a Monday that leaves the guest three days, once all episodes are out', () => {
-    const from = (now: string) => startsOf(propose(new Date(now)).evenings).slice(0, 2);
+  it('proposes one evening a week from a Monday that leaves the guest three days to a new game, once the season has begun', () => {
+    const from = (now: string) => startsOf(proposeNew(new Date(now)).evenings).slice(0, 2);
+    expect(from('2026-12-25T20:16')).toEqual(['2026-12-28T20:15', '2027-01-04T20:15']);
+    expect(from('2026-12-28T12:00')).toEqual(['2027-01-04T20:15', '2027-01-11T20:15']);
     expect(from('2027-02-09T12:00')).toEqual(['2027-02-15T20:15', '2027-02-22T20:15']);
     expect(from('2027-02-13T12:00')).toEqual(['2027-02-22T20:15', '2027-03-01T20:15']);
     // Summer time begins on 28 March.
@@ -22,12 +26,12 @@ describe('the plan', () => {
   });
 
   it('starts late, but never before an episode is out', () => {
-    const { evenings } = propose(monday);
+    const { evenings } = propose(before);
     expect(startsOf(restart(evenings, monday))).toEqual([...RELEASES.slice(1), '2027-02-15T20:15']);
   });
 
   it('keeps the time, and the first day even if fewer evenings had to wait for more episodes', () => {
-    const { evenings } = propose(monday);
+    const { evenings } = propose(before);
     const anew = restart(evenings.map((evening) => ({ ...evening, start: evening.start.replace('20:15', '19:30') })), monday);
     expect(anew[0]!.start).toBe('2027-01-04T19:30');
     const first = chosenDay(anew[0]!);
@@ -64,7 +68,7 @@ describe('the plan', () => {
   });
 
   it('keeps the finale and what is already planned when the number of evenings changes', () => {
-    const { evenings } = propose(monday);
+    const { evenings } = propose(before);
     const more = resize(evenings, 8);
     // The first two episodes came out on the same day, so the second evening is a week later.
     expect(startsOf(more)).toEqual([RELEASES[0], '2027-01-01T20:15', ...RELEASES.slice(1)]);
@@ -84,7 +88,7 @@ describe('the plan', () => {
   });
 
   it('changes its language, but not what somebody has written or guessed', () => {
-    const german = propose(monday);
+    const german = propose(before);
     const own = { id: 'own', text: 'Wer schläft ein?', options: ['{ich}', '{gast}'] };
     const evenings = german.evenings.map((evening, i) => (i === 1 ? { ...evening, questions: [own, ...evening.questions.slice(1)] } : evening));
     const english = translatePlan({ ...german, letter: { ...german.letter, greeting: 'Liebste {gast},' }, evenings }, 'en', [1]);

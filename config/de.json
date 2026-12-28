@@ -185,7 +185,7 @@
     "text": "Text",
     "signature": "Unterschrift",
     "evenings": "Eure Abende",
-    "eveningsHint": "Vorgeschlagen sind die Abende, an denen die Folgen erscheinen. Verschiebst du einen Abend hinter den nächsten, rücken die späteren nach. Der letzte ist das Finale und zählt doppelt. In Fragen und Antworten stehen {ich} und {gast} wieder für eure Namen.",
+    "eveningsHint": "Vorgeschlagen ist ein Abend pro Woche, sobald seine Folgen erschienen sind. Verschiebst du einen Abend hinter den nächsten, rücken die späteren nach. Der letzte ist das Finale und zählt doppelt. In Fragen und Antworten stehen {ich} und {gast} wieder für eure Namen.",
     "count": "Wie viele Abende?",
     "countFixed": "Ihr habt schon angefangen, deshalb steht die Zahl der Abende fest.",
     "past": "Der erste Abend ist schon vorbei und im Brief durchgestrichen.",

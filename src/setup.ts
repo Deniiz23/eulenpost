@@ -108,6 +108,7 @@ const show = (state: SetupState) => {
   const { players, plan, tipped, started } = (current = state);
   form.hidden = false;
   if (!plan) return;
+  editor.allowPast();
   enter(players, plan, tipped, started);
   saveButton.textContent = TEXT.setup.save;
   query('#link-list').replaceChildren(

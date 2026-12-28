@@ -48,6 +48,9 @@ export const FINALE = ask(defaults.finale);
 
 const letterOf = ({ letter: { greeting, paragraphs, signature } }: typeof TEXT): Letter => ({ greeting, text: paragraphs.join('\n'), signature });
 
+/** `2027-01-04`, as the calendar at home shows it. */
+export const dayOf = (now: Date) => new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 10);
+
 /** Moves a time on the clock. Counted in UTC, so that a change to summer time does not move the hour. */
 export const move = (start: string, by: number) => new Date(Date.parse(`${start}Z`) + by).toISOString().slice(0, 16);
 
@@ -105,6 +108,9 @@ export function restart(evenings: readonly PlannedEvening[], now: Date): Planned
   return evenings.map((evening, i) => ({ ...evening, start: dates[i]! }));
 }
 
+/** While a date is being typed, there is none. */
+export const isPast = ({ start }: PlannedEvening, now: Date) => new Date(start) < now;
+
 /** The plan from `config/`: every episode on the evening it comes out. Once all are out, the evenings begin anew from today. */
 export function propose(now: Date): Plan {
   const episodes = spread(defaults.releases.length, defaults.evenings);
@@ -117,8 +123,14 @@ export function propose(now: Date): Plan {
   return {
     language: LANGUAGE,
     letter: letterOf(TEXT),
-    evenings: new Date(dates.at(-1)!) < now ? restart(evenings, now) : evenings,
+    evenings: isPast(evenings.at(-1)!, now) ? restart(evenings, now) : evenings,
   };
+}
+
+/** For a new game: once the season has begun, one evening a week, and none in the past. */
+export function proposeNew(now: Date): Plan {
+  const plan = propose(now);
+  return isPast(plan.evenings[0]!, now) ? { ...plan, evenings: restart(plan.evenings, now) } : plan;
 }
 
 /**

@@ -2,7 +2,7 @@ import demo from '../config/demo.json';
 import { number } from './evenings';
 import { type Answers, type GameState, isFinished, leaders, pointsFor } from './game';
 import type { House } from './houses';
-import { DAY, move, type Plan, propose, WEEK } from './plan';
+import { DAY, dayOf, move, type Plan, propose, WEEK } from './plan';
 import { query } from './query';
 import { DEMO, storage } from './storage';
 import { TEXT } from './text';
@@ -45,8 +45,7 @@ export function begin(name: string | null, now: Date): Saved {
   const { notice = 0, accepted = true, sealed = false, ...scene } = sceneOf(name);
   const { evenings, ...rest } = propose(now);
   const solved = Math.min(scene.solved, evenings.length - 1);
-  const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 11);
-  const planned = evenings.map((evening, i) => ({ ...evening, start: move(today + evening.start.slice(11), (i - solved) * WEEK + notice * DAY) }));
+  const planned = evenings.map((evening, i) => ({ ...evening, start: move(dayOf(now) + evening.start.slice(10), (i - solved) * WEEK + notice * DAY) }));
   return {
     accepted,
     plan: { ...rest, evenings: planned },

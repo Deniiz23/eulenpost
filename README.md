@@ -67,7 +67,7 @@ composer --working-dir=api install
 npm run api
 ```
 
-Then open `/setup`. Enter two names, pick a house for each, and you get a personal link for both of you. At the top you can switch between English and German, for the page and for the invitation. Everything else is filled in already: the letter, seven evenings on the days the episodes come out in Germany, and four questions for each. Once the season is over, the evenings start on one of the next Mondays.
+Then open `/setup`. Enter two names, pick a house for each, and you get a personal link for both of you. At the top you can switch between English and German, for the page and for the invitation. Everything else is filled in already: the letter, seven evenings on the days the episodes come out in Germany, and four questions for each. Once the season has begun, they start on one of the next Mondays instead, one a week.
 
 Whoever opens that page first sets up the game, and anyone who knows a personal link can play as that person. So keep the app in your home network or put a login in front of it.
 

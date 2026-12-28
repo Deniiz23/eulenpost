@@ -78,8 +78,21 @@ test.describe('a new game', () => {
     const evenings = page.locator('#evenings details');
     await expect(evenings).toHaveCount(3);
     await page.getByLabel('Wie viele Abende?').selectOption('7');
-    await expect(evenings.first().locator('summary')).toContainText('25. Dezember');
+    // The season has begun, so the evenings do not start on Christmas Day.
+    await expect(evenings.first().locator('summary')).toContainText('11. Januar');
+    await evenings.first().locator('summary').click();
+    const start = evenings.first().getByLabel('Beginn');
+    await start.fill('2027-01-01T20:00');
+    expect(await start.evaluate((field: HTMLInputElement) => field.validity.rangeUnderflow)).toBe(true);
     await page.getByRole('button', { name: 'Ab Montag, 11. Januar neu planen' }).click();
+    // Even on the day an episode comes out, a date of one's own stays.
+    await evenings.first().locator('summary').click();
+    await start.fill('2027-01-04T20:00');
+    await page.getByLabel('Wie viele Abende?').selectOption('3');
+    await page.getByLabel('Wie viele Abende?').selectOption('7');
+    await expect(evenings.first().locator('summary')).toContainText('4. Januar');
+    await evenings.first().locator('summary').click();
+    await start.fill('2027-01-11T20:00');
     await expect(evenings.first().locator('summary')).toContainText('11. Januar');
     await expect(page.locator('#past')).toBeHidden();
     await page.getByLabel('Wie viele Abende?').selectOption('3');

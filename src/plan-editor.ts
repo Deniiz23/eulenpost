@@ -1,6 +1,6 @@
 import { button, element } from './element';
 import { daysUntil, formatEpisodes, formatLongDay, formatShortDay, number, totals } from './evenings';
-import { chosenDay, follow, LIMITS, type Plan, type PlannedEvening, propose, type Question, QUESTIONS, resize, restart } from './plan';
+import { chosenDay, dayOf, follow, isPast, LIMITS, type Plan, type PlannedEvening, proposeNew, type Question, QUESTIONS, resize, restart } from './plan';
 import { query } from './query';
 import { fill, LANGUAGE, named, TEXT } from './text';
 
@@ -36,9 +36,12 @@ const createQuestion = ({ id, text, options }: Draft, onRemove: () => void) => {
   };
 };
 
-/** @param isFixed somebody has tipped, so the questions can no longer change */
-const createEvening = (evening: PlannedEvening, isFixed: boolean) => {
-  const start = Object.assign(element('input'), { type: 'datetime-local', required: true, max: '9999-12-31T23:59', value: evening.start });
+/**
+ * @param isFixed somebody has tipped, so the questions can no longer change
+ * @param earliest the first moment it can start, if there is one
+ */
+const createEvening = (evening: PlannedEvening, isFixed: boolean, earliest: string) => {
+  const start = Object.assign(element('input'), { type: 'datetime-local', required: true, min: earliest, max: '9999-12-31T23:59', value: evening.start });
   const [min, max] = LIMITS.episodes.map(String);
   const episodes = Object.assign(element('input'), { type: 'number', required: true, min, max, value: String(evening.episodes) });
 
@@ -93,6 +96,8 @@ export function createPlanEditor(names: () => readonly string[]) {
   let spare: readonly (readonly Question[])[] = QUESTIONS;
   /** The earliest day for the first evening, however many there are. Known once their number changes. */
   let first: string | undefined;
+  /** A new game starts today or later. In a running one, an evening may have been earlier than planned. */
+  let earliest = `${dayOf(new Date())}T00:00`;
   const readEvenings = () => evenings.map(({ read }) => read()) as PlannedEvening[];
 
   const past = query('#past');
@@ -116,7 +121,7 @@ export function createPlanEditor(names: () => readonly string[]) {
   };
 
   const arrange = (planned: readonly PlannedEvening[], tipped: readonly number[] = []) => {
-    evenings = planned.map((evening, i) => createEvening(evening, tipped.includes(i + 1)));
+    evenings = planned.map((evening, i) => createEvening(evening, tipped.includes(i + 1), earliest));
     count.value = String(planned.length);
     evenings[0]!.start.addEventListener('input', () => (first = undefined));
     evenings.forEach(({ start }, i) => {
@@ -142,7 +147,9 @@ export function createPlanEditor(names: () => readonly string[]) {
     const last = planned.length - 1;
     spare = [...planned.slice(0, last).map(({ questions }) => questions), ...spare.slice(last)];
     first ??= chosenDay(planned[0]!);
-    arrange(resize(planned, Number(count.value), first, spare));
+    const [resized, now] = [resize(planned, Number(count.value), first, spare), new Date()];
+    // With fewer episodes, the first evening would go back to the day they came out.
+    arrange(isPast(resized[0]!, now) && !isPast(planned[0]!, now) ? resize(planned, Number(count.value), planned[0]!.start.slice(0, 10), spare) : resized);
   });
 
   /** Fixes what the game has already used, and keeps the rest as it is on the page. */
@@ -160,9 +167,11 @@ export function createPlanEditor(names: () => readonly string[]) {
     arrange(plan.evenings);
     fix(plan, tipped, isStarted);
   };
-  show(propose(new Date()));
+  show(proposeNew(new Date()));
   return {
     show,
+    /** For the plan of a game that exists already. */
+    allowPast: () => (earliest = ''),
     fix,
     refresh,
     read: (): Plan => ({ language: LANGUAGE, letter: { greeting: greeting.value, text: text.value, signature: signature.value }, evenings: readEvenings() }),

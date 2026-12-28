@@ -185,7 +185,7 @@
     "text": "Text",
     "signature": "Signature",
     "evenings": "Your evenings",
-    "eveningsHint": "The suggested evenings are the days on which the episodes come out. If you move an evening past the next one, the later ones move along. The last one is the finale and counts twice. In questions and answers, {me} and {guest} stand for your names again.",
+    "eveningsHint": "The suggestion is one evening a week, as soon as its episodes are out. If you move an evening past the next one, the later ones move along. The last one is the finale and counts twice. In questions and answers, {me} and {guest} stand for your names again.",
     "count": "How many evenings?",
     "countFixed": "You have already started, so the number of evenings is fixed.",
     "past": "The first evening is already over and crossed out in the letter.",
