@@ -1,4 +1,4 @@
-import { Color, Group, MathUtils, type Object3D, type PerspectiveCamera, Quaternion, type Texture, Vector2, Vector3, type WebGLRenderer } from 'three';
+import { Color, FileLoader, Group, MathUtils, type Object3D, type PerspectiveCamera, Quaternion, type Texture, Vector2, Vector3, type WebGLRenderer } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createCastle } from './castle';
 import { createCup } from './cup';
@@ -43,13 +43,21 @@ const INSIDE = { near: 0.1, far: 400 };
 /** Metres that the picture of the cup on the page shows, with wings and flame, and how far above the foot its middle lies. From `tools/cup/picture.html`. */
 const PICTURE = { height: 2.18, middle: 1.06 };
 
-/** Lets the scene draw a frame between two expensive steps. */
-const nextFrame = () => new Promise(requestAnimationFrame);
-
-/** @param water the picture of the valley and the waves of its lake, from the landscape */
-export async function createAward(renderer: WebGLRenderer, pixelRatio: number, water: { valley: Texture; ripples: Texture }) {
-  const loader = new GLTFLoader();
-  const [hallModel, cupModel, castleModel] = await Promise.all([loader.loadAsync('/models/hall.glb'), loader.loadAsync('/models/cup.glb'), loader.loadAsync('/models/castle.glb')]);
+/**
+ * @param water the picture of the valley and the waves of its lake, from the landscape
+ * @param nextFrame resolves when the scene can afford the next expensive step
+ */
+export async function createAward(renderer: WebGLRenderer, pixelRatio: number, water: { valley: Texture; ripples: Texture }, nextFrame: () => Promise<void>) {
+  const [files, models] = [new FileLoader().setResponseType('arraybuffer'), new GLTFLoader()];
+  const [hallFile, cupFile, castleFile] = await Promise.all(['hall', 'cup', 'castle'].map((name) => files.loadAsync(`/models/${name}.glb`) as Promise<ArrayBuffer>));
+  // The files may arrive at any time, and unpacking them is expensive too.
+  const unpack = async (file: ArrayBuffer) => {
+    await nextFrame();
+    return models.parseAsync(file, '/models/');
+  };
+  const hallModel = await unpack(hallFile!);
+  const cupModel = await unpack(cupFile!);
+  const castleModel = await unpack(castleFile!);
   const upload = async (textures: readonly Texture[]) => {
     for (const texture of textures) {
       await nextFrame();

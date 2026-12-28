@@ -244,6 +244,14 @@ export async function createStage(canvas: HTMLCanvasElement, events: StageEvents
     if (before < OPENING_SECONDS && opening.seconds === OPENING_SECONDS) opening.done();
   };
 
+  /** Between a page being sealed and it being gone. Loading the hall would make the fire stutter. */
+  const burns = () => document.querySelector('dialog[open].is-accepted') !== null;
+  /** Lets the scene draw a frame between two expensive steps. */
+  const calmFrame = async () => {
+    do await new Promise(requestAnimationFrame);
+    while (burns());
+  };
+
   /** What is still to be drawn for the first time, one thing in a frame. */
   const waiting: (() => void)[] = [];
   /**
@@ -276,7 +284,7 @@ export async function createStage(canvas: HTMLCanvasElement, events: StageEvents
     });
 
   const render = (time: number, seconds: number) => {
-    waiting.shift()?.();
+    if (waiting.length && !burns()) waiting.shift()!();
     // The view starts at the moon and sinks with the owl.
     // It follows softly, because a new flight jumps back to the start.
     descent = MathUtils.damp(descent, MathUtils.smootherstep(progress, 0.05, 0.75), 3, seconds);
@@ -481,9 +489,10 @@ export async function createStage(canvas: HTMLCanvasElement, events: StageEvents
         };
         let loaded: Awaited<ReturnType<typeof createAward>> | undefined;
         try {
-          loaded = await createAward(renderer, pixelRatio, landscape.water);
+          loaded = await createAward(renderer, pixelRatio, landscape.water, calmFrame);
           scene.add(loaded.object);
           // Otherwise the hall would stutter into the ceremony.
+          await calmFrame();
           await renderer.compileAsync(scene, camera);
           await loaded.warm(drawFirst);
           if (fault) throw new Error(fault);
