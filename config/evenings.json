@@ -1,73 +1,55 @@
-[
-  {
-    "start": "2026-12-25T20:00:00+01:00",
-    "episodes": [1,2],
-    "questions": [
+{
+  "evenings": 7,
+  "releases": ["2026-12-25", "2026-12-25", "2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25", "2027-02-01", "2027-02-08"],
+  "time": "20:15",
+  "questions": [
+    [
       { "id": "first-line", "text": "Wer spricht den allerersten Satz der Serie?", "options": ["Harry", "Dumbledore", "Jemand von den Dursleys", "Jemand anderes"] },
-      { "id": "first-spell", "text": "Wann sehen wir den ersten Zauber?", "options": ["In den ersten zehn Minuten", "Später in Folge 1", "Erst in Folge 2"] },
-      { "id": "snowy-owl", "text": "Sehen wir schon eine Schneeeule?", "options": ["Ja, in Folge 1", "Ja, erst in Folge 2", "Nein"] },
-      { "id": "book-was-different", "text": "Wer von uns beschwert sich zuerst, dass es im Buch anders war?", "options": ["{0}", "{1}", "Niemand"] }
-    ]
-  },
-  {
-    "start": "2027-01-04T20:00:00+01:00",
-    "episodes": [3],
-    "questions": [
+      { "id": "first-spell", "text": "Wann sehen wir den ersten Zauber?", "options": ["In den ersten zehn Minuten", "Später", "Heute gar nicht"] },
+      { "id": "snowy-owl", "text": "Sehen wir schon eine Schneeeule?", "options": ["Ja, gleich am Anfang", "Ja, später", "Nein"] },
+      { "id": "book-was-different", "text": "Wer von uns beschwert sich zuerst, dass es im Buch anders war?", "options": ["{ich}", "{gast}", "Niemand"] }
+    ],
+    [
       { "id": "opening-place", "text": "Wo spielt die erste Szene?", "options": ["Drinnen", "Draußen bei Tag", "Draußen bei Nacht"] },
       { "id": "meal", "text": "Wird in der Großen Halle gegessen?", "options": ["Ja", "Nein"] },
       { "id": "last-word", "text": "Wer hat das letzte Wort der Folge?", "options": ["Harry", "Ron oder Hermine", "Jemand aus dem Kollegium", "Jemand anderes"] },
-      { "id": "first-laugh", "text": "Wer von uns lacht zuerst laut?", "options": ["{0}", "{1}", "Niemand"] }
-    ]
-  },
-  {
-    "start": "2027-01-11T20:00:00+01:00",
-    "episodes": [4],
-    "questions": [
+      { "id": "first-laugh", "text": "Wer von uns lacht zuerst laut?", "options": ["{ich}", "{gast}", "Niemand"] }
+    ],
+    [
       { "id": "weather", "text": "Welches Wetter sehen wir zuerst?", "options": ["Sonne", "Regen oder Nebel", "Schnee", "Wir sehen keinen Himmel"] },
       { "id": "house-points", "text": "Bekommt jemand Hauspunkte abgezogen?", "options": ["Ja", "Nein"] },
       { "id": "broken", "text": "Geht etwas zu Bruch?", "options": ["Ja, mit Absicht", "Ja, aus Versehen", "Nein"] },
-      { "id": "first-snack", "text": "Wer von uns greift zuerst zu den Süßigkeiten?", "options": ["{0}", "{1}", "Niemand"] }
-    ]
-  },
-  {
-    "start": "2027-01-18T20:00:00+01:00",
-    "episodes": [5],
-    "questions": [
+      { "id": "first-snack", "text": "Wer von uns greift zuerst zu den Süßigkeiten?", "options": ["{ich}", "{gast}", "Niemand"] }
+    ],
+    [
       { "id": "title-music", "text": "Wie lange dauert es bis zum Vorspann?", "options": ["Er kommt sofort", "Bis zu fünf Minuten", "Länger als fünf Minuten"] },
       { "id": "library", "text": "Sehen wir die Bibliothek?", "options": ["Ja", "Nein"] },
       { "id": "apology", "text": "Wer entschuldigt sich zuerst?", "options": ["Harry", "Ron", "Hermine", "Jemand anderes oder niemand"] },
-      { "id": "phone", "text": "Wer von uns schaut zuerst aufs Handy?", "options": ["{0}", "{1}", "Niemand"] }
-    ]
-  },
-  {
-    "start": "2027-01-25T20:00:00+01:00",
-    "episodes": [6],
-    "questions": [
+      { "id": "phone", "text": "Wer von uns schaut zuerst aufs Handy?", "options": ["{ich}", "{gast}", "Niemand"] }
+    ],
+    [
       { "id": "opening-mood", "text": "Wie beginnt die Folge?", "options": ["Lustig", "Gruselig", "Ruhig", "Mitten in der Aufregung"] },
       { "id": "letter", "text": "Bringt eine Eule Post?", "options": ["Ja", "Nein"] },
       { "id": "hug", "text": "Umarmen sich zwei Figuren?", "options": ["Ja", "Nein"] },
-      { "id": "blanket", "text": "Wer von uns will zuerst mehr Decke?", "options": ["{0}", "{1}", "Niemand"] }
-    ]
-  },
-  {
-    "start": "2027-02-01T20:00:00+01:00",
-    "episodes": [7],
-    "questions": [
+      { "id": "blanket", "text": "Wer von uns will zuerst mehr Decke?", "options": ["{ich}", "{gast}", "Niemand"] }
+    ],
+    [
       { "id": "secret", "text": "Verrät jemand ein Geheimnis?", "options": ["Ja, freiwillig", "Ja, aus Versehen", "Nein"] },
       { "id": "portrait", "text": "Spricht ein Gemälde?", "options": ["Ja", "Nein"] },
-      { "id": "cliffhanger", "text": "Wie endet die Folge vor dem Finale?", "options": ["Mit einem offenen Ende", "Mit einem ruhigen Moment", "Mit einem Lachen"] },
-      { "id": "pause", "text": "Wer von uns drückt zuerst auf Pause?", "options": ["{0}", "{1}", "Niemand"] }
+      { "id": "cliffhanger", "text": "Wie endet die Folge?", "options": ["Mit einem offenen Ende", "Mit einem ruhigen Moment", "Mit einem Lachen"] },
+      { "id": "pause", "text": "Wer von uns drückt zuerst auf Pause?", "options": ["{ich}", "{gast}", "Niemand"] }
+    ],
+    [
+      { "id": "staircase", "text": "Bewegt sich eine Treppe?", "options": ["Ja", "Nein"] },
+      { "id": "first-animal", "text": "Welches Tier sehen wir zuerst?", "options": ["Eine Eule", "Eine Katze", "Eine Ratte oder Kröte", "Ein anderes Tier"] },
+      { "id": "whisper", "text": "Flüstert jemand im Dunkeln?", "options": ["Ja", "Nein"] },
+      { "id": "question", "text": "Wer von uns fragt zuerst: „Wer war das noch mal?“", "options": ["{ich}", "{gast}", "Niemand"] }
     ]
-  },
-  {
-    "start": "2027-02-08T20:00:00+01:00",
-    "episodes": [8],
-    "worth": 20,
-    "questions": [
-      { "id": "opening-person", "text": "Wen sehen wir im Finale zuerst?", "options": ["Harry", "Ron oder Hermine", "Jemand aus dem Kollegium", "Jemand anderes"] },
-      { "id": "crowd", "text": "Jubelt die ganze Große Halle?", "options": ["Ja", "Nein"] },
-      { "id": "last-image", "text": "Was zeigt das letzte Bild der Staffel?", "options": ["Hogwarts", "Harry", "Etwas ganz anderes"] },
-      { "id": "tears", "text": "Wer von uns hat zuerst Tränen in den Augen?", "options": ["{0}", "{1}", "Niemand"] }
-    ]
-  }
-]
+  ],
+  "finale": [
+    { "id": "opening-person", "text": "Wen sehen wir im Finale zuerst?", "options": ["Harry", "Ron oder Hermine", "Jemand aus dem Kollegium", "Jemand anderes"] },
+    { "id": "crowd", "text": "Jubelt die ganze Große Halle?", "options": ["Ja", "Nein"] },
+    { "id": "last-image", "text": "Was zeigt das letzte Bild der Staffel?", "options": ["Hogwarts", "Harry", "Etwas ganz anderes"] },
+    { "id": "tears", "text": "Wer von uns hat zuerst Tränen in den Augen?", "options": ["{ich}", "{gast}", "Niemand"] }
+  ]
+}

@@ -52,11 +52,11 @@ export function createWriting(page: HTMLElement, lines: readonly (readonly [HTML
     lines[i]![0].replaceChildren(...spans);
   });
 
-  // The start of each CSS animation triggers its sound, so both stay in sync.
-  page.addEventListener('animationstart', ({ animationName, target }) => {
+  // The start of each CSS animation triggers its sound, so both stay in sync. A page written anew has other words.
+  page.onanimationstart = ({ animationName, target }) => {
     const word = animationName === 'write' && words.get(target);
     if (word) quill.write(word.text.length, word.duration / 1000);
-  });
+  };
 
   let timer: number | undefined;
   const finish = () => {
@@ -72,6 +72,7 @@ export function createWriting(page: HTMLElement, lines: readonly (readonly [HTML
       page.classList.remove('is-writing', 'is-written');
     },
     write() {
+      page.classList.remove('is-written');
       page.classList.add('is-writing');
       timer = window.setTimeout(finish, duration);
     },

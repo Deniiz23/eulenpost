@@ -16,6 +16,8 @@ final class Store
     {
         $this->db = new \PDO("sqlite:$file", options: [\PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC]);
         $this->db->exec('PRAGMA busy_timeout = 3000');
+        $this->db->exec('CREATE TABLE IF NOT EXISTS players (player INTEGER PRIMARY KEY, name TEXT NOT NULL, house TEXT NOT NULL, key TEXT NOT NULL)');
+        $this->db->exec('CREATE TABLE IF NOT EXISTS plan (id INTEGER PRIMARY KEY CHECK (id = 1), content TEXT NOT NULL)');
         $this->db->exec('CREATE TABLE IF NOT EXISTS tips (evening INTEGER, player INTEGER, answers TEXT NOT NULL, saved_at TEXT NOT NULL, PRIMARY KEY (evening, player))');
         $this->db->exec('CREATE TABLE IF NOT EXISTS solutions (evening INTEGER PRIMARY KEY, answers TEXT NOT NULL, saved_at TEXT NOT NULL)');
         $this->db->exec('CREATE TABLE IF NOT EXISTS acceptances (player INTEGER PRIMARY KEY, saved_at TEXT NOT NULL)');
@@ -39,6 +41,35 @@ final class Store
             $this->db->exec('ROLLBACK');
             throw $error;
         }
+    }
+
+    /** @return list<array{name: string, house: string, key: string}> */
+    public function players(): array
+    {
+        return $this->db->query('SELECT name, house, key FROM players ORDER BY player')->fetchAll();
+    }
+
+    /** @param list<array{name: string, house: string, key: string}> $players */
+    public function savePlayers(array $players): void
+    {
+        $save = $this->db->prepare('REPLACE INTO players (player, name, house, key) VALUES (?, ?, ?, ?)');
+        foreach ($players as $player => ['name' => $name, 'house' => $house, 'key' => $key]) {
+            $save->execute([$player, $name, $house, $key]);
+        }
+    }
+
+    /** @return array<string, mixed>|null the letter and the evenings, as `Setup` has saved them */
+    public function plan(): ?array
+    {
+        $plan = $this->db->query('SELECT content FROM plan')->fetchColumn();
+
+        return $plan ? json_decode($plan, true, flags: \JSON_THROW_ON_ERROR) : null;
+    }
+
+    /** @param array<string, mixed> $plan */
+    public function savePlan(array $plan): void
+    {
+        $this->db->prepare('REPLACE INTO plan VALUES (1, ?)')->execute([json_encode($plan, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE)]);
     }
 
     /** @return array<int, array<int, array<string, string>>> answers by evening and player */

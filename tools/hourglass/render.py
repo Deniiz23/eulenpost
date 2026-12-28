@@ -1,6 +1,6 @@
 """Renders the hourglasses that show the points.
 
-Usage: render.py OUTPUT.png frame|rubies|ambers|rubies-top|ambers-top SAMPLES
+Usage: render.py OUTPUT.png frame|STONES|STONES-top SAMPLES
 
 Frame and gems share one camera. The page puts the frame on top, cuts the gems off at the current level and
 hides the cut behind the heap ("top"), whose surface lies in the middle of its picture.
@@ -208,7 +208,12 @@ def light(location, energy, color, size, target=(0, 0, 0)):
     scene.collection.objects.link(lamp)
 
 
-STONES = {'rubies': ((0.7, 0.004, 0.03), (1, 0.09, 0.14)), 'ambers': ((0.95, 0.27, 0.008), (1, 0.6, 0.12))}
+STONES = {
+    'rubies': ((0.7, 0.004, 0.03), (1, 0.09, 0.14)),
+    'ambers': ((0.95, 0.27, 0.008), (1, 0.6, 0.12)),
+    'sapphires': ((0.008, 0.07, 0.8), (0.12, 0.38, 1)),
+    'emeralds': ((0.004, 0.42, 0.09), (0.1, 0.95, 0.36)),
+}
 if KIND == 'frame':
     frame()
 else:

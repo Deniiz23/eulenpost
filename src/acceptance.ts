@@ -1,22 +1,14 @@
+import { storage } from './storage';
+
 const KEY = 'accepted';
 const UNSENT = 'unsent';
 
-/** localStorage can be unavailable in private windows. Then the invitation starts from the beginning on the next visit. */
+/** Without a storage the invitation starts from the beginning on the next visit. */
 let noted: string | null = null;
-const read = () => {
-  try {
-    return noted ?? localStorage.getItem(KEY);
-  } catch {
-    return noted;
-  }
-};
+const read = () => noted ?? storage.get(KEY);
 const note = (value: string) => {
   noted = value;
-  try {
-    localStorage.setItem(KEY, value);
-  } catch (error) {
-    console.warn(error);
-  }
+  storage.set(KEY, value);
 };
 
 export const acceptance = {

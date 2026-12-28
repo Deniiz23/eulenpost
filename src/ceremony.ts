@@ -1,8 +1,10 @@
 import type { createNightSounds } from './audio/night-sounds';
 import { element } from './element';
+import type { House } from './houses';
 import { query } from './query';
 import { CALM, CEREMONY, ceremonyAt, DOORS_TAKE, WAVE } from './scene/finale';
 import type { Stage } from './scene/stage';
+import { storage } from './storage';
 import { STORY } from './story';
 
 const KEY = 'ceremony-seen';
@@ -11,29 +13,16 @@ let seenNow = false;
 /** Whether this device has shown who wins. Until then nothing on the page may give it away. */
 export const verdict = {
   get seen() {
-    if (seenNow) return true;
-    try {
-      return localStorage.getItem(KEY) !== null;
-    } catch {
-      return false;
-    }
+    return seenNow || storage.get(KEY) !== null;
   },
   see() {
     seenNow = true;
-    try {
-      localStorage.setItem(KEY, new Date().toISOString());
-    } catch (error) {
-      console.warn(error);
-    }
+    storage.set(KEY, new Date().toISOString());
   },
   /** The last evening is open again, after a test for example. */
   forget() {
     seenNow = false;
-    try {
-      localStorage.removeItem(KEY);
-    } catch (error) {
-      console.warn(error);
-    }
+    storage.set(KEY, undefined);
   },
 };
 
@@ -43,8 +32,10 @@ export interface Ceremony {
   cup: Element;
   /** The standing after each evening before the last one, then after each question of the last one. */
   steps: readonly (readonly number[])[];
-  /** The winning players, both after a tie. */
-  houses: readonly number[];
+  /** The winning houses, both after a tie. */
+  houses: readonly House[];
+  /** The houses of both players. */
+  rivals: readonly House[];
   /** The heading that names them. */
   winner: string;
   /** Where the light of the wish flies at the end. Without it no light leaves the cup. */
@@ -72,7 +63,7 @@ export const AFTERWARDS = { seconds: 1000, ...ceremonyAt(1000, 0, 0) };
  * @returns once it is over or called off
  */
 export function holdCeremony(
-  { cup, steps, houses, winner, wish, paint, say, reveal, signal }: Ceremony,
+  { cup, steps, houses, rivals, winner, wish, paint, say, reveal, signal }: Ceremony,
   stage: Stage,
   sounds: ReturnType<typeof createNightSounds> | undefined,
   calm: boolean,
@@ -141,7 +132,7 @@ export function holdCeremony(
           light.animate({ translate: [centre(from), centre(to)], opacity: [0, 1, 1, 0], scale: [0.4, 1, 1, 2.4] }, { duration: (plan.end - plan.wish) * 1000, easing: 'ease-in-out', fill: 'both' });
         }
       }
-      stage.celebrate({ place, houses, seconds: now, ...is });
+      stage.celebrate({ place, houses, rivals, seconds: now, ...is });
     };
 
     const end = () => {

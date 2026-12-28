@@ -37,11 +37,16 @@ export const COOL = /* glsl */ `
   float cool(float height) { return 1.0 - 0.75 * smoothstep(0.45, 0.72, height); }`;
 
 /** A little green under the ruby lets it glow over orange, or hot red turns pink. Blue comes with the green, or hot amber turns to lemon. */
-export const toneOf = ({ r, g, b }: Color) => new Vector3(r, Math.max(g * 0.4, 0.05), Math.max(b, g * 0.1, 0.012));
+export const toneOf = ({ r, g, b }: Color) => {
+  if (r > g && r > b) return new Vector3(r, Math.max(g * 0.4, 0.05), Math.max(b, g * 0.1, 0.012));
+  // Emerald and sapphire are darker than ruby, but burn as bright. The eye sees green best, so emerald needs less or its shapes drown.
+  const most = Math.max(g, b) * (g > b ? 2.4 : 1);
+  return new Vector3(Math.max(r / most, 0.03), g / most, Math.max(b / most, 0.03));
+};
 
 /** What cools down ends in its own colour. Amber with as little green as the dragon needs would end in red. */
 export const EMBER = /* glsl */ `
-  vec3 ember(vec3 tone) { return tone.g > 0.1 ? vec3(tone.r, max(tone.g, 0.36), tone.b) : tone; }`;
+  vec3 ember(vec3 tone) { return tone.r > 0.5 && tone.g > 0.1 ? vec3(tone.r, max(tone.g, 0.36), tone.b) : tone; }`;
 
 export interface Spark {
   from: Vector3;

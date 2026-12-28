@@ -6,7 +6,6 @@ dist/
 .claude/settings.local.json
 CLAUDE.local.md
 __pycache__/
-config/players.json
 # Your own music
 public/audio/
 api/vendor/

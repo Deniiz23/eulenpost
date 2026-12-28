@@ -22,7 +22,7 @@ final class GameTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->evenings = Evening::load(__DIR__.'/evenings.json');
+        $this->evenings = Evening::all(SetupTest::evenings());
         $this->store = new Store(':memory:');
     }
 
@@ -95,19 +95,13 @@ final class GameTest extends TestCase
         self::assertSame([0, 20], $game->stateFor(0)['points']);
     }
 
-    public function testAnEveningMayBeWorthMore(): void
+    public function testTheFinaleCountsTwice(): void
     {
         $game = $this->at(self::BEFORE);
         $game->submitTips(0, 2, ['end' => 'Gut']);
         $game->submitTips(1, 2, ['end' => 'Schlecht']);
         $game->enterSolution(2, ['end' => 'Gut']);
         self::assertSame([20, 0], $game->stateFor(0)['points']);
-    }
-
-    public function testOnlyTheFinaleCountsTwice(): void
-    {
-        $worth = array_map(static fn (Evening $evening) => $evening->worth, Evening::load(__DIR__.'/../../config/evenings.json'));
-        self::assertSame([10, 10, 10, 10, 10, 10, 20], array_values($worth));
     }
 
     #[DataProvider('invalidAnswers')]
@@ -126,19 +120,6 @@ final class GameTest extends TestCase
         yield 'an unknown option' => [['owl' => 'Vielleicht'] + $valid];
         yield 'an unknown question' => [$valid + ['extra' => 'Ja']];
         yield 'a list as answer' => [['owl' => ['Nein']] + $valid];
-    }
-
-    public function testEveryEveningHasFourQuestionsWithRealChoices(): void
-    {
-        $evenings = Evening::load(__DIR__.'/../../config/evenings.json');
-        self::assertCount(7, $evenings);
-        foreach ($evenings as $evening) {
-            self::assertCount(4, $evening->options);
-            foreach ($evening->options as $options) {
-                self::assertGreaterThanOrEqual(2, \count(array_unique($options)));
-                self::assertSame(array_unique($options), $options);
-            }
-        }
     }
 
     public function testRemembersTheAcceptance(): void

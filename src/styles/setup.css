@@ -1,0 +1,350 @@
+/* The page to set up the game, in the night of the overview. */
+body {
+  overflow: visible;
+}
+
+/*
+ * iOS does not keep a background in place while the page scrolls. It is as high as the screen without the bars
+ * of Safari, or it would grow and jump whenever they slide away, and a layer of its own is not painted again.
+ */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100lvh;
+  will-change: transform;
+  background: linear-gradient(rgb(3 9 18 / 55%), rgb(3 9 18 / 82%)), url('/stills/night-tall.webp') center / cover;
+}
+
+@media (min-aspect-ratio: 1) {
+  body::before {
+    background-image: linear-gradient(rgb(3 9 18 / 55%), rgb(3 9 18 / 82%)), url('/stills/night-wide.webp');
+  }
+}
+
+main {
+  max-width: 54rem;
+  margin: auto;
+  padding: calc(env(safe-area-inset-top) + 2rem) 1rem calc(env(safe-area-inset-bottom) + 2rem);
+  text-align: center;
+}
+
+h1,
+h2,
+legend {
+  margin: 0;
+  font-weight: 400;
+  font-style: italic;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 12vw, 3.5rem);
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: 2rem;
+  outline: none;
+}
+
+p {
+  margin: 0.75rem auto;
+  max-width: 34rem;
+  font-size: 1.125rem;
+  color: #dfe6ee;
+  text-wrap: balance;
+}
+
+.players {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 2rem;
+  margin: 2rem 0 1rem;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  width: 100%;
+  font-size: 1.75rem;
+}
+
+.name {
+  display: block;
+  max-width: 20rem;
+  margin: 0.5rem auto 1.25rem;
+  text-align: left;
+  color: #dfe6ee;
+}
+
+:is(.name, .field) :is(input, textarea, select) {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.25rem 0;
+  font: inherit;
+  font-size: 1.375rem;
+  color: var(--candle);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgb(243 207 138 / 60%);
+  border-radius: 0;
+}
+
+:is(.name, .field) :is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--candle);
+  outline-offset: 2px;
+}
+
+.houses {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.house {
+  position: relative;
+  padding: 0.5rem 0;
+  color: #dfe6ee;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.glass {
+  position: relative;
+  display: block;
+  width: 60%;
+  max-width: 4.5rem;
+  aspect-ratio: 272 / 768;
+  margin: 0 auto 0.5rem;
+  opacity: 0.45;
+  scale: 0.88;
+  transition: 300ms ease;
+  transition-property: opacity, scale, filter;
+}
+
+.glass img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.house:hover .glass {
+  opacity: 0.75;
+}
+
+.house:has(:checked) {
+  color: var(--candle);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.house:has(:checked) .glass {
+  opacity: 1;
+  scale: 1;
+  filter: drop-shadow(0 0 0.7rem rgb(var(--glow) / 75%));
+}
+
+.house:has(:focus-visible) {
+  outline: 2px solid var(--candle);
+}
+
+section {
+  margin-top: 3.5rem;
+}
+
+.field {
+  display: block;
+  margin-bottom: 1.25rem;
+  text-align: left;
+  color: #dfe6ee;
+}
+
+.field :is(input, textarea, select) {
+  font-size: 1.25rem;
+}
+
+.field textarea {
+  resize: vertical;
+  field-sizing: content;
+  line-height: 1.4;
+}
+
+/* The controls of the browser follow the night. */
+form {
+  color-scheme: dark;
+}
+
+.letter {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 2rem;
+  align-items: start;
+  margin-top: 1.5rem;
+}
+
+.preview {
+  min-height: 24rem;
+  padding: 3rem 2.25rem 3.5rem;
+  text-align: left;
+  color: #33200f;
+  background: url('/textures/parchment.webp') center / 100% 100% no-repeat;
+  font-family: 'La Belle Aurore', cursive;
+}
+
+.preview p {
+  margin: 0 0 0.75rem;
+  font-size: 1.3125rem;
+  line-height: 1.4;
+  color: inherit;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.preview p:first-child {
+  font-size: 1.875rem;
+}
+
+.preview p:last-child {
+  margin: 1.25rem 0 0;
+  font-size: 1.75rem;
+  text-align: right;
+}
+
+.count {
+  max-width: 12rem;
+  margin-inline: auto;
+}
+
+.evenings {
+  max-width: 40rem;
+  margin: 1.5rem auto 0;
+  text-align: left;
+}
+
+details {
+  border-top: 1px solid rgb(243 207 138 / 28%);
+}
+
+details:last-child {
+  border-bottom: 1px solid rgb(243 207 138 / 28%);
+}
+
+summary {
+  min-height: 3rem;
+  padding: 0.7rem 0;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+summary b {
+  font-weight: 400;
+  font-style: italic;
+}
+
+summary span {
+  color: #dfe6ee;
+}
+
+summary:focus-visible {
+  outline: 2px solid var(--candle);
+}
+
+.when {
+  display: grid;
+  grid-template-columns: 1fr 5rem;
+  gap: 1.5rem;
+  padding-top: 0.5rem;
+}
+
+.question {
+  margin-bottom: 1.5rem;
+}
+
+.link {
+  color: inherit;
+  min-height: 2.75rem;
+  padding: 0;
+  font-size: 1.125rem;
+  font-style: italic;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+#restart {
+  display: block;
+  margin: auto;
+}
+
+.question .link {
+  display: block;
+  margin-top: -0.75rem;
+  color: #dfe6ee;
+}
+
+fieldset > .link {
+  margin-bottom: 1.5rem;
+}
+
+fieldset:disabled .link {
+  display: none;
+}
+
+fieldset:disabled :is(input, textarea) {
+  opacity: 0.6;
+}
+
+.problem:empty {
+  display: none;
+}
+
+.save {
+  min-height: 3rem;
+  margin-top: 2rem;
+  padding: 0 1rem;
+  font-size: 1.75rem;
+  font-style: italic;
+}
+
+.save:disabled {
+  opacity: 0.5;
+}
+
+.links {
+  margin-top: 2.5rem;
+}
+
+dt {
+  margin-top: 1rem;
+  font-size: 1.25rem;
+  color: #dfe6ee;
+}
+
+dd {
+  margin: 0;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+dd > * {
+  display: inline-block;
+  padding: 0.6rem 0;
+  color: var(--candle);
+  user-select: all;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass {
+    transition: none;
+  }
+}

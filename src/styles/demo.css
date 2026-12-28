@@ -1,0 +1,43 @@
+/* The app above, the scenes below. */
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+iframe {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.25rem, 2vw, 1.5rem);
+  border-top: 1px solid rgb(243 207 138 / 28%);
+}
+
+nav a {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.4rem;
+  font-size: 1.0625rem;
+  font-style: italic;
+  color: #dfe6ee;
+  text-decoration: none;
+}
+
+nav a[aria-current] {
+  color: var(--candle);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+nav a:focus-visible {
+  outline: 2px solid var(--candle);
+  outline-offset: -4px;
+}

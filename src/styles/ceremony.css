@@ -105,12 +105,12 @@ body:not(.is-still) .overview[data-ceremony='feast'] :is(.hourglass, .tips-note,
 
 .overview[data-ceremony='feast'] .hourglass:first-child .hourglass-picture,
 .overview[data-houses~='0'] .hourglass:first-child .hourglass-picture {
-  filter: drop-shadow(0 0 0.7rem rgb(255 44 66 / 75%));
+  filter: drop-shadow(0 0 0.7rem rgb(var(--house-0) / 75%));
 }
 
 .overview[data-ceremony='feast'] .hourglass:last-child .hourglass-picture,
 .overview[data-houses~='1'] .hourglass:last-child .hourglass-picture {
-  filter: drop-shadow(0 0 0.7rem rgb(255 158 30 / 70%));
+  filter: drop-shadow(0 0 0.7rem rgb(var(--house-1) / 70%));
 }
 
 /* A tap anywhere skips the ceremony. Only the button for the sound lies above. */
@@ -182,16 +182,16 @@ body:not(.is-still) .overview[data-ceremony='feast'] :is(.hourglass, .tips-note,
 }
 
 .is-still .overview[data-houses]::before {
-  --left: 255 44 66;
-  --right: 255 158 30;
+  --left: var(--house-0);
+  --right: var(--house-1);
   background: radial-gradient(ellipse 45% 45% at 25% 38%, rgb(var(--left) / 22%), transparent), radial-gradient(ellipse 45% 45% at 75% 38%, rgb(var(--right) / 22%), transparent);
   opacity: 0.8;
 }
 
 .is-still .overview[data-houses='0']::before {
-  --right: 255 44 66;
+  --right: var(--house-0);
 }
 
 .is-still .overview[data-houses='1']::before {
-  --left: 255 158 30;
+  --left: var(--house-1);
 }

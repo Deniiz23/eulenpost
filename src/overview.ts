@@ -1,5 +1,7 @@
-import { daysUntil, EVENINGS, formatCountdown, formatEpisodes, formatLongDay, formatNumericDay, formatTime, nextEvening } from './evenings';
+import { element } from './element';
+import { daysUntil, type Evening, EVENINGS, formatCountdown, formatEpisodes, formatLongDay, formatNumericDay, formatTime, nextEvening, totals } from './evenings';
 import { query } from './query';
+import { fill, STORY } from './story';
 
 /** What the overview needs from the game, if there is one. */
 interface Game {
@@ -26,7 +28,8 @@ export function createOverview(game: () => Game | undefined) {
     if (line.textContent !== text) line.textContent = text;
   };
 
-  let selected = 0;
+  /** Until the page has shown one of these evenings. */
+  let selected: number | undefined;
   const show = (index: number) => {
     selected = index;
     const evening = EVENINGS[index]!;
@@ -40,21 +43,24 @@ export function createOverview(game: () => Game | undefined) {
     game()?.select(index);
   };
 
-  const buttons = EVENINGS.map((evening, i) => {
+  const createCandle = (evening: Evening, i: number) => {
     const button = (template.content.cloneNode(true) as DocumentFragment).querySelector('button')!;
     button.style.setProperty('--index', String(i));
     button.querySelector('.candle-day')!.textContent = formatNumericDay(evening);
     button.setAttribute('aria-label', `${formatLongDay(evening)}, ${formatEpisodes(evening)}`);
     button.addEventListener('click', () => show(i));
     return button;
-  });
-  query('#candles').replaceChildren(
-    ...buttons.map((button) => {
-      const item = document.createElement('li');
-      item.append(button);
-      return item;
-    }),
-  );
+  };
+  let buttons: HTMLButtonElement[] = [];
+  /** One candle for each evening. */
+  const arrange = () => {
+    buttons = EVENINGS.map(createCandle);
+    const candles = query('#candles');
+    candles.setAttribute('aria-label', fill(STORY.evenings, totals()));
+    candles.replaceChildren(...buttons.map((button) => element('li', '', button)));
+    selected = undefined;
+  };
+  arrange();
 
   /** @returns the evening that comes next */
   const drawCandles = () => {
@@ -77,6 +83,8 @@ export function createOverview(game: () => Game | undefined) {
   });
 
   return {
+    /** The evenings have changed. */
+    arrange,
     /** The candles light up one after the other, times in seconds. */
     light({ wait, each }: { wait: number; each: number }) {
       buttons.forEach((button, i) => button.style.setProperty('--lit', `${wait + i * each}s`));
@@ -92,8 +100,8 @@ export function createOverview(game: () => Game | undefined) {
     refresh() {
       // A late response must not show the hall behind the invitation. `show` redraws everything anyway.
       if (page.hidden) return;
-      drawCandles();
-      show(selected);
+      const next = drawCandles();
+      show(selected ?? next);
     },
     hide() {
       page.hidden = true;

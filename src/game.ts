@@ -1,7 +1,10 @@
 import { EVENINGS } from './evenings';
-import { STORY } from './story';
+import type { House } from './houses';
+import type { Plan } from './plan';
+import { DEMO } from './storage';
+import { fill, STORY } from './story';
 
-const MOST_POINTS = EVENINGS.reduce((sum, { questions, worth = 10 }) => sum + questions.length * worth, 0);
+const mostPoints = () => EVENINGS.reduce((sum, { questions, worth }) => sum + questions.length * worth, 0);
 
 /** Chosen option by question id. */
 export type Answers = Readonly<Record<string, string>>;
@@ -33,6 +36,8 @@ export interface BookState {
 export interface GameState {
   me: number;
   names: readonly string[];
+  houses: readonly House[];
+  plan: Plan;
   accepted: boolean;
   points: readonly number[];
   evenings: readonly EveningState[];
@@ -48,15 +53,15 @@ export function phaseOf({ closed, solution, submitted }: EveningState, me: numbe
   return submitted[me] ? 'waiting' : 'open';
 }
 
-export const withNames = (option: string, names: readonly string[]) =>
-  option.replace(/^\{(\d)\}$/, (placeholder, player) => names[Number(player)] ?? placeholder);
+/** The player who has set up the game writes the texts, so `{ich}` is the first one. */
+export const withNames = (text: string, [ich, gast]: readonly string[]) => fill(text, { ich: ich!, gast: gast! });
 
 export const pointsFor = (tips: Answers | null | undefined, solution: Answers | null, worth = 10) =>
   solution && tips ? worth * Object.keys(solution).filter((question) => tips[question] === solution[question]).length : 0;
 
 /** How high the gems stand in both halves of the hourglass, from 0 to 1. Even a few points are visible. */
 export function gemLevels(points: number) {
-  const share = Math.min(points / MOST_POINTS, 1);
+  const share = Math.min(points / mostPoints(), 1);
   return { above: (1 - share) ** 0.6, below: share ** 0.5 };
 }
 
@@ -112,7 +117,8 @@ export const possessive = (name: string) => (/[s√üxz]$/i.test(name) ? `${name}‚Ä
 const UNREACHABLE = `${STORY.unreachable} Versuch es gleich noch einmal.`;
 
 /** Sends a request to the server. The message of a refusal can be shown to the player, `cause` holds the HTTP status. */
-export async function request(path: string, body?: unknown, patience = body instanceof Blob ? 60_000 : 8000): Promise<GameState> {
+export async function request<Answer = GameState>(path: string, body?: unknown, patience = body instanceof Blob ? 60_000 : 8000): Promise<Answer> {
+  if (DEMO !== null) return (await import('./demo-game')).answer(path, body) as Promise<Answer>;
   const response = await fetch(`/api/${path}`, {
     signal: AbortSignal.timeout(patience),
     ...(body !== undefined && {

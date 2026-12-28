@@ -1,9 +1,10 @@
 import { drafts } from './drafts';
 import { button, element } from './element';
-import { EVENINGS, formatEpisodes, formatLongDay } from './evenings';
+import { EVENINGS, formatEpisodes, formatLongDay, totals } from './evenings';
 import { type GameState, isFinished, leaders, possessive } from './game';
 import { shrinkPhoto } from './photo';
 import { query } from './query';
+import { DEMO } from './storage';
 import { fill, STORY } from './story';
 
 /** As on the server, see `Book.php`. */
@@ -12,7 +13,7 @@ const TURNING = 700;
 
 const COVER = 0;
 /** After the cover and all evenings. */
-export const WISH_PAGE = EVENINGS.length + 1;
+export const wishPage = () => EVENINGS.length + 1;
 export const pageOf = (evening: number) => evening + 1;
 
 /** The book of the evenings: a photo, a sentence and a question for each of them, and the wishes for the cup. */
@@ -84,7 +85,7 @@ export function createBook(first: GameState, save: (path: string, body: unknown)
 
   const picture = (evening: number, player: number, version: string) => {
     const image = element('img');
-    Object.assign(image, { src: `/api/evenings/${evening + 1}/photos/${player}?v=${version}`, alt: `Foto von ${state.names[player]}` });
+    Object.assign(image, { src: DEMO === null ? `/api/evenings/${evening + 1}/photos/${player}?v=${version}` : version, alt: `Foto von ${state.names[player]}` });
     return image;
   };
 
@@ -142,7 +143,7 @@ export function createBook(first: GameState, save: (path: string, body: unknown)
     const filled = state.book.evenings.filter(({ written: by }) => by.includes(true)).length;
     const { length } = EVENINGS;
     return [
-      element('h1', 'book-title', STORY.book.title),
+      element('h1', 'book-title', fill(STORY.book.title, totals())),
       element('p', 'book-names', state.names.join(' und ')),
       element('p', 'book-hint', isFinished(state) ? STORY.book.opened : fill(STORY.book.sealed, { name: other() })),
       element('p', 'book-count', filled === 0 ? 'Noch sind alle Seiten leer.' : `${filled} von ${length} Abenden ${filled === 1 ? 'ist' : 'sind'} schon beschrieben.`),
@@ -197,13 +198,13 @@ export function createBook(first: GameState, save: (path: string, body: unknown)
   };
 
   const render = () => {
-    const content = page === COVER ? showCover() : page === WISH_PAGE ? showWish() : showEvening(page - 1);
+    const content = page === COVER ? showCover() : page === wishPage() ? showWish() : showEvening(page - 1);
     const back = button('Zurück', 'link', () => turnTo(page - 1));
-    const isRead = page === WISH_PAGE && isFinished(state);
+    const isRead = page === wishPage() && isFinished(state);
     const on = button(page === COVER ? 'Aufschlagen' : isRead ? 'Von vorn' : 'Weiter', 'link', () => turnTo(isRead ? COVER : page + 1));
     // Hidden buttons keep their space, so the others never move.
     back.classList.toggle('is-away', page === COVER);
-    on.classList.toggle('is-away', page === WISH_PAGE && !isRead);
+    on.classList.toggle('is-away', page === wishPage() && !isRead);
     const actions = element('div', 'tip-actions', back, button('Schließen', 'link', () => dialog.close()), on);
     parchment.replaceChildren(element('section', page === COVER ? 'tip-page book-cover' : 'tip-page', ...content, actions));
     const heading = parchment.querySelector('h1')!;

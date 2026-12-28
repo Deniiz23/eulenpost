@@ -22,8 +22,8 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: `mkdir -p ${data} && cp config/evenings.json ${data}/ && cp config/players.example.json ${data}/players.json && php -S localhost:${API} api/public/index.php`,
-      env: { CONFIG_DIR: data, DATA_DIR: data, SITE_DIR: `${import.meta.dirname}/dist` },
+      command: `mkdir -p ${data} && php -S localhost:${API} api/public/index.php`,
+      env: { DATA_DIR: data, SITE_DIR: `${import.meta.dirname}/dist` },
       url: `http://localhost:${API}/ich/`,
       // One line for every request.
       stderr: 'ignore',

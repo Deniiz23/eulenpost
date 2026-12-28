@@ -222,16 +222,16 @@
 }
 
 .candle[data-house='0'] {
-  --ember: 255 44 66;
+  --ember: var(--house-0);
 }
 
 .candle[data-house='1'] {
-  --ember: 255 158 30;
+  --ember: var(--house-1);
 }
 
 .candle[data-house='0 1'] {
-  --ember: 255 116 50;
-  --shine: linear-gradient(to right, rgb(255 44 66) 30%, rgb(255 158 30) 70%);
+  --ember: 243 207 138;
+  --shine: linear-gradient(to right, rgb(var(--house-0)) 30%, rgb(var(--house-1)) 70%);
 }
 
 @keyframes smoulder {

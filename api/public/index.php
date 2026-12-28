@@ -6,13 +6,13 @@ use Eulenpost\Book;
 use Eulenpost\Evening;
 use Eulenpost\Game;
 use Eulenpost\Refused;
+use Eulenpost\Setup;
 use Eulenpost\Store;
 
 require __DIR__.'/../vendor/autoload.php';
 
 const COOKIE = 'schluessel';
 
-$config = getenv('CONFIG_DIR') ?: __DIR__.'/../../config';
 $data = getenv('DATA_DIR') ?: __DIR__.'/../var';
 $method = $_SERVER['REQUEST_METHOD'];
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -42,23 +42,49 @@ $open = static function () use ($send): never {
     exit;
 };
 
+$remember = static function (string $key): void {
+    setcookie(COOKIE, $key, ['expires' => time() + 400 * 86400, 'path' => '/', 'secure' => 'https' === ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''), 'httponly' => true, 'samesite' => 'Lax']);
+};
+// CSRF protection: browsers send these content types to another origin only after a CORS preflight.
+$readBody = static function (string $type) use ($send): string {
+    if ($type !== ($_SERVER['CONTENT_TYPE'] ?? '')) {
+        $send(415, ['error' => 'Das passt hier nicht.']);
+    }
+
+    return (string) file_get_contents('php://input');
+};
+$readJson = static fn (): mixed => json_decode($readBody('application/json'), true);
+
 try {
-    $players = json_decode((string) file_get_contents("$config/players.json"), true, flags: JSON_THROW_ON_ERROR);
-    $playerWith = static fn (string $key): ?int => array_find_key($players, static fn (array $player) => hash_equals(mb_strtolower($player['key']), $key));
+    $store = new Store("$data/game.sqlite");
+    $setup = new Setup($store);
+    $players = $store->players();
+    $playerWith = static fn (string $key): ?int => array_find_key($players, static fn (array $player) => hash_equals($player['key'], $key));
 
     // The personal link remembers the player. A wrong one still opens the app, as an invitation without the game.
     if ($isLink) {
-        $key = mb_strtolower(rawurldecode(trim(substr($path, \strlen('/ich/')), '/')));
+        $key = trim(substr($path, \strlen('/ich/')), '/');
         if (null !== $playerWith($key)) {
-            setcookie(COOKIE, $key, ['expires' => time() + 400 * 86400, 'path' => '/', 'secure' => 'https' === ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''), 'httponly' => true, 'samesite' => 'Lax']);
+            $remember($key);
         }
         $open();
     }
 
-    $player = $playerWith($_COOKIE[COOKIE] ?? '') ?? $send(401, ['error' => 'Öffne zuerst deinen persönlichen Link.']);
-    $store = new Store("$data/game.sqlite");
+    $player = $playerWith($_COOKIE[COOKIE] ?? '');
+    if ('/api/setup' === $path) {
+        if ('POST' === $method) {
+            $setup->save($player, $readJson());
+            // Whoever sets up the game can come back and change it, even without a look at the links.
+            $remember($store->players()[0]['key']);
+            $player = 0;
+        }
+        $send(200, $setup->stateFor($player));
+    }
+
+    $player ?? $send(401, ['error' => 'Öffne zuerst deinen persönlichen Link.']);
     $now = new DateTimeImmutable();
-    $game = new Game(Evening::load("$config/evenings.json"), array_column($players, 'name'), $store, $now);
+    $plan = $store->plan();
+    $game = new Game(Evening::all($plan['evenings']), array_column($players, 'name'), $store, $now);
     $book = new Book($game, $store, $now);
 
     if ('GET' === $method && 1 === preg_match('~^/api/evenings/(\d+)/photos/([01])$~', $path, $match)) {
@@ -77,14 +103,9 @@ try {
             throw new Refused('Hier ist gerade jemand anderes angemeldet. Öffne deinen persönlichen Link neu.');
         }
         $isPhoto = 1 === preg_match('~^/api/evenings/(\d+)/photo$~', $path, $match);
-        // CSRF protection: browsers send these content types to another origin only after a CORS preflight.
-        if (($isPhoto ? 'image/jpeg' : 'application/json') !== ($_SERVER['CONTENT_TYPE'] ?? '')) {
-            $send(415, ['error' => 'Das passt hier nicht.']);
-        }
-        $input = (string) file_get_contents('php://input');
-        $body = $isPhoto ? null : json_decode($input, true);
+        $body = $isPhoto ? $readBody('image/jpeg') : $readJson();
         match (true) {
-            $isPhoto => $book->paste($player, (int) $match[1], $input),
+            $isPhoto => $book->paste($player, (int) $match[1], $body),
             '/api/acceptance' === $path => $game->accept($player),
             '/api/wish' === $path => $book->wish($player, $body['text'] ?? null),
             1 === preg_match('~^/api/evenings/(\d+)/(sentence|question|answer)$~', $path, $match) => $book->write($player, (int) $match[1], $match[2], $body['text'] ?? null, $body['question'] ?? null),
@@ -95,7 +116,7 @@ try {
     } elseif ('GET' !== $method || '/api/state' !== $path) {
         $send(404, ['error' => 'Nicht gefunden.']);
     }
-    $send(200, $game->stateFor($player) + ['book' => $book->stateFor($player)]);
+    $send(200, $game->stateFor($player) + ['houses' => array_column($players, 'house'), 'plan' => $plan, 'book' => $book->stateFor($player)]);
 } catch (Refused $refused) {
     $send($refused->status, ['error' => $refused->getMessage()]);
 } catch (Throwable $error) {

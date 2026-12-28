@@ -1,8 +1,9 @@
 import { expect, it } from 'vitest';
 import { planWriting } from './handwriting';
-import { STORY } from './story';
+import { propose } from './plan';
 
-const texts = [STORY.letter.greeting, ...STORY.letter.paragraphs, STORY.letter.signature];
+const { greeting, text, signature } = propose(new Date()).letter;
+const texts = [greeting, ...text.split('\n'), signature];
 
 it('writes every word once, one after the other', () => {
   const { blocks, duration } = planWriting(texts);

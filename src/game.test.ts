@@ -73,7 +73,8 @@ describe('game', () => {
   });
 
   it('names the players in the options', () => {
-    expect(withNames('{1}', ['Ada', 'Ben'])).toBe('Ben');
+    expect(withNames('{gast}', ['Ada', 'Ben'])).toBe('Ben');
+    expect(withNames('Schläft {ich} vor {gast} ein?', ['Ada', 'Ben'])).toBe('Schläft Ada vor Ben ein?');
     expect(withNames('Niemand', ['Ada', 'Ben'])).toBe('Niemand');
   });
 

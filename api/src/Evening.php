@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Eulenpost;
 
-/** One evening from `config/evenings.json`. */
+/** One evening of the plan, see `Setup`. */
 final readonly class Evening
 {
     /**
@@ -15,12 +15,17 @@ final readonly class Evening
     {
     }
 
-    /** @return array<int, self> by number, the first evening is 1 */
-    public static function load(string $file): array
+    /**
+     * @param list<array<string, mixed>> $plan
+     *
+     * @return array<int, self> by number, the first evening is 1
+     */
+    public static function all(array $plan): array
     {
         $evenings = [];
-        foreach (json_decode((string) file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR) as $i => $evening) {
-            $evenings[$i + 1] = new self(array_column($evening['questions'], 'options', 'id'), $evening['worth'] ?? 10);
+        foreach ($plan as $i => $evening) {
+            // The finale counts twice.
+            $evenings[$i + 1] = new self(array_column($evening['questions'], 'options', 'id'), $i === array_key_last($plan) ? 20 : 10);
         }
 
         return $evenings;

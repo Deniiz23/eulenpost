@@ -1,0 +1,171 @@
+import defaults from '../config/evenings.json';
+import { button, element } from './element';
+import { daysUntil, formatEpisodes, formatLongDay, formatShortDay, number, totals } from './evenings';
+import { chosenDay, follow, LIMITS, type Plan, type PlannedEvening, propose, type Question, resize, restart } from './plan';
+import { query } from './query';
+import { fill } from './story';
+
+/** A question on the page. The server gives a new one its id. */
+type Draft = Omit<Question, 'id'> & { id?: string };
+
+const labelled = (label: string, control: HTMLElement) => element('label', 'field', element('span', '', label), control);
+const line = (value: string, maxLength: number) => Object.assign(element('input'), { type: 'text', required: true, autocomplete: 'off', value, maxLength });
+const area = (value: string, rows: number, maxLength = -1) => {
+  const result = Object.assign(element('textarea'), { required: true, value, rows });
+  if (maxLength > 0) result.maxLength = maxLength;
+  return result;
+};
+
+/** A question on the page, which counts them. */
+const createQuestion = ({ id, text, options }: Draft, onRemove: () => void) => {
+  const [asks, answers] = [area(text, 2, 120), area(options.join('\n'), Math.max(options.length, 3))];
+  const remove = button('Frage entfernen', 'link', onRemove);
+  const title = element('span');
+  return {
+    asks,
+    count(i: number, isOnly: boolean) {
+      title.textContent = `Frage ${i + 1}`;
+      remove.setAttribute('aria-label', `Frage ${i + 1} entfernen`);
+      remove.hidden = isOnly;
+    },
+    group: element('div', 'question', element('label', 'field', title, asks), labelled('Antworten, eine pro Zeile', answers), remove),
+    read: (): Draft => ({
+      ...(id && { id }),
+      text: asks.value,
+      options: answers.value.split('\n').map((option) => option.trim()).filter(Boolean),
+    }),
+  };
+};
+
+/** @param isFixed somebody has tipped, so the questions can no longer change */
+const createEvening = (evening: PlannedEvening, isFixed: boolean) => {
+  const start = Object.assign(element('input'), { type: 'datetime-local', required: true, max: '9999-12-31T23:59', value: evening.start });
+  const [min, max] = LIMITS.episodes.map(String);
+  const episodes = Object.assign(element('input'), { type: 'number', required: true, min, max, value: String(evening.episodes) });
+
+  const list = element('div');
+  let questions: ReturnType<typeof createQuestion>[] = [];
+  const count = () => {
+    add.hidden = questions.length >= LIMITS.questions[1];
+    questions.forEach((question, i) => question.count(i, questions.length <= LIMITS.questions[0]));
+  };
+  const append = (draft: Draft) => {
+    const question = createQuestion(draft, () => {
+      questions = questions.filter((other) => other !== question);
+      question.group.remove();
+      count();
+      add.focus();
+    });
+    questions.push(question);
+    list.append(question.group);
+    return question;
+  };
+  const add = button('Frage hinzufügen', 'link', () => {
+    append({ text: '', options: [] }).asks.focus();
+    count();
+  });
+  evening.questions.forEach(append);
+  count();
+
+  const fields = element('fieldset', '', ...(isFixed ? [element('p', '', 'Hier hat schon jemand getippt, deshalb stehen die Fragen fest.')] : []), list, add);
+  fields.disabled = isFixed;
+  const [title, summary] = [element('b'), element('span')];
+  return {
+    start,
+    title,
+    summary,
+    group: element('details', '', element('summary', '', title, ' ', summary), element('div', 'when', labelled('Beginn', start), labelled('Folgen', episodes)), fields),
+    read: () => ({ start: start.value, episodes: Number(episodes.value), questions: questions.map(({ read }) => read()) }),
+  };
+};
+
+/** The letter and the evenings on the page `/einrichten`. It starts with the proposal from `config/`. */
+export function createPlanEditor(names: () => { ich: string; gast: string }) {
+  const place = query('#evenings');
+  const count = query<HTMLSelectElement>('#count');
+  const preview = query('#preview');
+  const [greeting, text, signature] = [line('', 60), area('', 9, 600), line('', 40)];
+  query('#letter-fields').append(labelled('Anrede', greeting), labelled('Text', text), labelled('Unterschrift', signature));
+  const [fewest, most] = LIMITS.evenings;
+  for (let i: number = fewest; i <= most; i += 1) count.append(new Option(String(i)));
+
+  let evenings: ReturnType<typeof createEvening>[] = [];
+  /** The questions of evenings that are gone, in case they come back. */
+  let spare = defaults.questions as readonly (readonly Question[])[];
+  /** The earliest day for the first evening, however many there are. Known once their number changes. */
+  let first: string | undefined;
+  const readEvenings = () => evenings.map(({ read }) => read()) as PlannedEvening[];
+
+  const past = query('#past');
+  const again = query<HTMLButtonElement>('#restart');
+
+  /** Everything that follows from the fields. */
+  const refresh = () => {
+    const planned = readEvenings();
+    const numbered = number(planned);
+    const now = new Date();
+    // While a year is being typed, the date lies centuries back.
+    const days = planned[0]!.start ? daysUntil(numbered[0]!, now) : 0;
+    past.hidden = count.disabled || days >= 0 || days < -366;
+    if (!past.hidden) again.textContent = `Ab ${formatLongDay(number(restart(planned, now))[0]!)} neu planen`;
+    numbered.forEach((evening, i) => {
+      evenings[i]!.title.textContent = i === numbered.length - 1 ? 'Finale' : `Abend ${i + 1}`;
+      evenings[i]!.summary.textContent = [evening.start ? formatShortDay(evening) : 'Noch ohne Termin', ...(evening.episodes.length ? [formatEpisodes(evening)] : [])].join(', ');
+    });
+    const tell = (words: string) => fill(words, { ...names(), ...totals(numbered) });
+    preview.replaceChildren(...[greeting.value, ...text.value.split('\n'), signature.value].filter((words) => words.trim()).map((words) => element('p', '', tell(words))));
+  };
+
+  const arrange = (planned: readonly PlannedEvening[], tipped: readonly number[] = []) => {
+    evenings = planned.map((evening, i) => createEvening(evening, tipped.includes(i + 1)));
+    count.value = String(planned.length);
+    evenings[0]!.start.addEventListener('input', () => (first = undefined));
+    evenings.forEach(({ start }, i) => {
+      const later = evenings.slice(i + 1);
+      // Always from here, because half a typed date can lie far in the future.
+      let before: string[] = [];
+      start.addEventListener('focus', () => (before = later.map((other) => other.start.value)));
+      start.addEventListener('input', () => {
+        if (start.value) follow([start.value, ...before]).slice(1).forEach((value, j) => (later[j]!.start.value = value));
+      });
+    });
+    place.replaceChildren(...evenings.map(({ group }) => group));
+    refresh();
+  };
+
+  again.addEventListener('click', () => {
+    first = undefined;
+    arrange(restart(readEvenings(), new Date()));
+    count.focus();
+  });
+  count.addEventListener('change', () => {
+    const planned = readEvenings();
+    const last = planned.length - 1;
+    spare = [...planned.slice(0, last).map(({ questions }) => questions), ...spare.slice(last)];
+    first ??= chosenDay(planned[0]!);
+    arrange(resize(planned, Number(count.value), first, spare));
+  });
+
+  /** Fixes what the game has already used, and keeps the rest as it is on the page. */
+  const fix = ({ evenings: saved }: Plan, tipped: readonly number[], isStarted: boolean) => {
+    count.disabled = isStarted;
+    query('#count-note').hidden = !isStarted;
+    const planned = readEvenings();
+    if (isStarted && planned.length !== saved.length) return arrange(saved, tipped);
+    arrange(planned.map((evening, i) => (tipped.includes(i + 1) ? { ...evening, questions: saved[i]!.questions } : evening)), tipped);
+  };
+
+  const show = (plan: Plan, tipped: readonly number[] = [], isStarted = false) => {
+    [greeting.value, text.value, signature.value] = [plan.letter.greeting, plan.letter.text, plan.letter.signature];
+    first = undefined;
+    arrange(plan.evenings);
+    fix(plan, tipped, isStarted);
+  };
+  show(propose(new Date()));
+  return {
+    show,
+    fix,
+    refresh,
+    read: () => ({ letter: { greeting: greeting.value, text: text.value, signature: signature.value }, evenings: readEvenings() }),
+  };
+}

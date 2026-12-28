@@ -23,7 +23,7 @@ An owl brings a 3D invitation to your phone. Then it becomes a guessing game for
 
 </div>
 
-An owl flies out of the night, lands in front of you and holds out a letter. Break the seal and you are invited to watch a TV series together, over seven evenings.
+An owl flies out of the night, lands in front of you and holds out a letter with your name on it. Break the seal and you are invited to watch a TV series together, evening by evening.
 
 I made this web app as a present. "Eulenpost" is German for owl post, and the invitation runs in the browser of a phone. Once you accept, it turns into a small game for two: before each evening you both guess what is going to happen, and neither of you sees the other's answers until both are sealed. There is also a book where you keep a photo and a sentence from every evening.
 
@@ -51,24 +51,25 @@ The frontend is TypeScript with Three.js and Vite, without a UI framework.
 
 ## Run it
 
-There is no public demo. For the invitation you need Node 22.12 or newer:
+There is no public demo, but you can play one yourself. You need Node 22.12 or newer:
 
 ```sh
 npm install
 npm run dev
 ```
 
-The game also needs PHP 8.4 or newer with SQLite and mbstring, and Composer. Run this in a second terminal:
+Open `/demo` at the address it prints. A bar at the bottom takes you through a made-up game, from the invitation to the finale. Don't show it to your guest, it gives the finale away.
+
+A game of your own also needs PHP 8.4 or newer with SQLite and mbstring, and Composer. Run this in a second terminal:
 
 ```sh
 composer --working-dir=api install
-cp config/players.example.json config/players.json
 npm run api
 ```
 
-Then open `/ich/erste` or `/ich/zweite` at the address `npm run dev` prints.
+Then open `/einrichten`. Enter two names, pick a house for each, and you get a personal link for both of you. Everything else on that page is filled in already: the letter, seven evenings on the days the episodes come out in Germany, and four questions for each. Once the season is over, the evenings start on one of the next Mondays.
 
-These personal links are not passwords. Anyone who knows one can play as that person, so keep the app in your home network or put a login in front of it.
+Whoever opens that page first sets up the game, and anyone who knows a personal link can play as that person. So keep the app in your home network or put a login in front of it.
 
 | Command | What it does |
 |---|---|
@@ -77,11 +78,24 @@ These personal links are not passwords. Anyone who knows one can play as that pe
 
 ## Make it your own
 
+You don't need to touch any code for this. On the page `/einrichten`, whoever set up the game can change
+
+- names and houses. The hourglasses, candles, banners and fireworks follow
+- the letter, with a preview next to it
+- the number of evenings (two to eight), their dates and episodes
+- the questions of the guessing game and their answers
+
+<p align="center"><img src="docs/setup.webp" width="600" alt="The setup page: two names, four hourglasses to choose from for each, and the letter with a preview on parchment"></p>
+
+You can move a date at any time, and evenings that have passed are crossed out in the letter. Once one of you has sealed a guess for an evening, its questions stay as they are, and so does the number of evenings.
+
+For anything beyond that, fork it. The defaults and the remaining texts are in files. Run `npm run build` again after a change.
+
 | File | Contents |
 |---|---|
-| `config/players.json` | your two names and personal links |
-| `config/story.json` | the letter and the other texts of the story |
-| `config/evenings.json` | dates and questions |
+| `config/story.json` | the default letter, the names of the houses and the other texts of the story |
+| `config/evenings.json` | the release dates, the default evenings and questions |
+| `config/demo.json` | the made-up game of the demo |
 | `public/audio/title.mp3` | your own music instead of the waltz (ignored by Git) |
 
 To rebuild models, pictures or sounds, see [`tools/README.md`](tools/README.md) (in German). [`CLAUDE.md`](CLAUDE.md) describes how the code is organised, also in German.
@@ -96,7 +110,9 @@ composer --working-dir=api install --no-dev
 docker compose -f deploy/compose.yaml up -d
 ```
 
-This serves the app at `http://localhost:8082`. To reach it from your phones, set the address of the computer it runs on, for example `LISTEN=192.168.1.10:8082` in front of the last command. `--no-dev` removes PHPUnit, so run `composer --working-dir=api install` before you test again.
+This serves the app at `http://localhost:8082`, and `/einrichten` sets it up. Your phones only reach it if you put the address of the computer in front of the last command, for example `LISTEN=192.168.1.10:8082`. Do that before you set up the game, so the personal links are right.
+
+Everything you set up, the links, tips and photos are in the Docker volume `eulenpost_data`. To start over, stop the app with `docker compose -f deploy/compose.yaml down -v`, which deletes all of them. `--no-dev` removes PHPUnit, so run `composer --working-dir=api install` before you test again.
 
 ## Unofficial fan project
 

@@ -23,7 +23,7 @@ final class BookTest extends TestCase
     {
         $store = new Store(':memory:');
         $now = new \DateTimeImmutable();
-        $this->game = new Game(Evening::load(__DIR__.'/evenings.json'), ['Erste', 'Zweite'], $store, $now);
+        $this->game = new Game(Evening::all(SetupTest::evenings()), ['Erste', 'Zweite'], $store, $now);
         $this->book = new Book($this->game, $store, $now);
     }
 

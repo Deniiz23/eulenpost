@@ -5,6 +5,7 @@ import { fill, STORY } from './story';
 
 it('fills the placeholders of a text and leaves unknown ones', () => {
   expect(fill('{name} hat {points} Punkte, {name}! {other}', { name: '$&', points: 0 })).toBe('$& hat 0 Punkte, $&! {other}');
+  expect(fill('{constructor}', {})).toBe('{constructor}');
 });
 
 it('names the app the same on the home screen of every phone', () => {

@@ -14,6 +14,8 @@ import {
   WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import type { House } from '../houses';
+import { storage } from '../storage';
 import { CEREMONY } from './finale';
 import { FLIGHT_SECONDS, MOON_DIRECTION } from './flight';
 import { createLandscape } from './landscape';
@@ -77,8 +79,10 @@ export interface Stage {
 export interface Award {
   /** Where the page keeps a place for the cup. */
   place(): DOMRect;
-  /** The winning players, both after a tie. */
-  houses: readonly number[];
+  /** The winning houses, both after a tie. */
+  houses: readonly House[];
+  /** The houses of both players. */
+  rivals: readonly House[];
   /** Seconds into the ceremony. */
   seconds: number;
   out: number;
@@ -106,21 +110,13 @@ const MOST_ATTEMPTS = 2;
 const SETTLED = 5000;
 /** Consecutive frames that may fail during the award. */
 const MOST_FAILURES = 3;
-/** A phone that runs out of memory kills the page without an error. The counter survives in localStorage, so the next visit knows about the failed attempt. */
+/** A phone that runs out of memory kills the page without an error. The counter survives in the storage, so the next visit knows about the failed attempt. */
 const attempts = {
   get count() {
-    try {
-      return Number(localStorage.getItem(ATTEMPTS_KEY));
-    } catch {
-      return 0;
-    }
+    return Number(storage.get(ATTEMPTS_KEY));
   },
   set count(value) {
-    try {
-      localStorage.setItem(ATTEMPTS_KEY, String(value));
-    } catch (error) {
-      console.warn(error);
-    }
+    storage.set(ATTEMPTS_KEY, String(value));
   },
 };
 

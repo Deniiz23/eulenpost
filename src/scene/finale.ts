@@ -51,8 +51,11 @@ export const WAVE = 2.4;
  * @param questions of the last evening
  */
 export function ceremonyAt(seconds: number, evenings: number, questions: number, plan = CEREMONY) {
-  const counted = seconds < plan.count ? 0 : plan.each ? Math.min(evenings, 1 + Math.floor((seconds - plan.count) / plan.each)) : evenings;
-  const asked = seconds < plan.ask ? 0 : seconds >= plan.reveal || !plan.askEach ? questions : Math.min(questions, 1 + Math.floor((seconds - plan.ask) / plan.askEach));
+  // Many of them have to hurry, or the next part would begin before the last one is counted.
+  const each = Math.min(plan.each, (plan.breath - plan.count) / evenings);
+  const askEach = Math.min(plan.askEach, (plan.reveal - plan.ask) / questions);
+  const counted = seconds < plan.count ? 0 : each ? Math.min(evenings, 1 + Math.floor((seconds - plan.count) / each)) : evenings;
+  const asked = seconds < plan.ask ? 0 : seconds >= plan.reveal || !askEach ? questions : Math.min(questions, 1 + Math.floor((seconds - plan.ask) / askEach));
   return {
     /** Standings that have been shown: first the evenings, then the questions. */
     steps: counted + asked,

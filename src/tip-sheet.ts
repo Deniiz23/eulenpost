@@ -1,8 +1,9 @@
 import { burnPage } from './burning';
 import { drafts } from './drafts';
 import { button, element } from './element';
-import { EVENINGS, formatEpisodes, type Question } from './evenings';
+import { EVENINGS, formatEpisodes } from './evenings';
 import { type Answers, formatGains, type GameState, phaseOf, withNames } from './game';
+import type { Question } from './plan';
 import { query } from './query';
 
 type Kind = 'tips' | 'solution';
@@ -27,7 +28,7 @@ export function createTipSheet(
     heading.focus({ preventScroll: true });
   };
   const close = (label: string) => button(label, 'link', () => dialog.close());
-  const questions = () => EVENINGS[index]!.questions;
+  const questions = () => EVENINGS[index]!.questions.map((question) => ({ ...question, text: withNames(question.text, state.names) }));
   const nameOf = (option: string | undefined) => (option ? withNames(option, state.names) : '–');
 
   const showTips = () => {

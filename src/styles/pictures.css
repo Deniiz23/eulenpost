@@ -63,6 +63,7 @@
   .candle.is-over[data-house] .candle-picture::after,
   .is-lighting .flame,
   .overview,
+  .is-written .stroke,
   .is-accepted .ink,
   .is-burning .accept img {
     animation: none;

@@ -12,8 +12,7 @@ services:
       - ./Caddyfile:/etc/frankenphp/Caddyfile:ro
       - ../dist:/srv/site:ro
       - ../api:/srv/api:ro
-      - ../config:/srv/config:ro
-      # The SQLite database: tips, solutions, texts and photos. Everything else can be rebuilt.
+      # The SQLite database: the setup, personal links, tips, solutions, texts and photos. Everything else can be rebuilt.
       - data:/srv/data
     environment:
       DATA_DIR: /srv/data

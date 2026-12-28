@@ -2,6 +2,7 @@ import { Color, Group, MathUtils, type Object3D, type PerspectiveCamera, Quatern
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createCastle } from './castle';
 import { createCup } from './cup';
+import type { House } from '../houses';
 import { CEREMONY } from './finale';
 import { BANGS, createFireworks, FIREWORKS_TAKE } from './fireworks';
 import { createHall } from './hall';
@@ -16,11 +17,13 @@ import type { Award } from './stage';
  */
 
 /** Colours of the houses as light. A pure ruby red would turn the stone pink. */
-const HOUSES = [new Color('#ff3410'), new Color('#ffb21e')] as const;
+const LIGHTS: Readonly<Record<House, Color>> = { rubies: new Color('#ff3410'), ambers: new Color('#ffb21e'), sapphires: new Color('#2456ff'), emeralds: new Color('#10d84e') };
 /** What the banners wear. Amber cloth takes more light than ruby, in the dark it would turn to rust. */
-const CLOTHS = [HOUSES[0], new Color('#ffc02e').multiplyScalar(2.4)] as const;
+const CLOTHS: Readonly<Record<House, Color>> = { ...LIGHTS, ambers: new Color('#ffc02e').multiplyScalar(2.4) };
 /** The light of the cup before the reveal, and the cloth of the banners before it takes on a colour. */
 const COLD = new Color('#4a94ff');
+/** The same light when sapphires play, or it would look as if they had won already. */
+const PALE = new Color('#a9c4e6');
 const PLAIN = new Color('#1b1a1c');
 /** Field of view in degrees: vertical on upright screens, horizontal at most on wide ones. */
 const TALL_VIEW = 60;
@@ -97,7 +100,7 @@ export async function createAward(renderer: WebGLRenderer, pixelRatio: number, w
      * @param draw draws one thing, as small as a dot, under the lights of the scene
      */
     async warm(draw: (thing: Object3D) => Promise<void>) {
-      fireworks.start(HOUSES);
+      fireworks.start([LIGHTS.rubies]);
       fireworks.update(-1);
       const things: Object3D[] = [];
       object.traverse((thing) => 'material' in thing && things.push(thing));
@@ -167,14 +170,15 @@ export async function createAward(renderer: WebGLRenderer, pixelRatio: number, w
       if (!inside) castle.update(time, flown, bird, camera, object);
 
       const known = award.since >= 0;
-      const winners = [HOUSES[award.houses[0]!]!, HOUSES[award.houses.at(-1)!]!] as const;
+      const winners = [LIGHTS[award.houses[0]!], LIGHTS[award.houses.at(-1)!]] as const;
       if (known) {
         left.copy(winners[0]);
         right.copy(winners[1]);
       } else {
         // The flame wavers between both house colours, more with every question.
         const leaning = MathUtils.smoothstep(Math.sin(time * 5.3) * Math.sin(time * 1.9 + 1) + 0.5 * Math.sin(time * 11), -0.4, 0.4);
-        left.copy(HOUSES[0]).lerp(HOUSES[1], leaning).lerp(COLD, 1 - MathUtils.smoothstep(award.waver, 0, 0.3));
+        const [one, other] = award.rivals;
+        left.copy(LIGHTS[one!]).lerp(LIGHTS[other!], leaning).lerp(award.rivals.includes('sapphires') ? PALE : COLD, 1 - MathUtils.smoothstep(award.waver, 0, 0.3));
         right.copy(left);
       }
       // Dim while the candles burn, brighter once they are out and the cup is the only light.
@@ -185,8 +189,8 @@ export async function createAward(renderer: WebGLRenderer, pixelRatio: number, w
       cup.setHall((1 - award.out) * (1 - 0.8 * low));
       cup.update(time);
       const worn = MathUtils.smoothstep(award.since, 0, 0.8);
-      clothLeft.copy(PLAIN).lerp(CLOTHS[award.houses[0]!]!, worn);
-      clothRight.copy(PLAIN).lerp(CLOTHS[award.houses.at(-1)!]!, worn);
+      clothLeft.copy(PLAIN).lerp(CLOTHS[award.houses[0]!], worn);
+      clothRight.copy(PLAIN).lerp(CLOTHS[award.houses.at(-1)!], worn);
 
       const fires = known && award.since < FIREWORKS_TAKE;
       if (fires && !burning) fireworks.start(winners);

@@ -23,7 +23,7 @@ Eine Eule bringt eine 3D-Einladung aufs Handy. Danach wird daraus ein Tippspiel 
 
 </div>
 
-Eine Eule fliegt aus der Nacht heran, landet vor dir und hält dir einen Brief hin. Brichst du das Siegel, bist du eingeladen, an sieben Abenden zusammen eine Serie zu schauen.
+Eine Eule fliegt aus der Nacht heran, landet vor dir und hält dir einen Brief hin, in dem dein Name steht. Brichst du das Siegel, bist du eingeladen, Abend für Abend zusammen eine Serie zu schauen.
 
 Ich habe diese Web-App als Geschenk gebaut. Die Einladung läuft im Browser des Handys. Nach der Zusage wird daraus ein kleines Spiel für zwei: Vor jedem Abend tippt ihr beide, was passieren wird, und seht die Antworten des anderen erst, wenn ihr beide versiegelt habt. Dazu gibt es ein Buch, in das von jedem Abend ein Foto und ein Satz kommen.
 
@@ -49,24 +49,25 @@ Das Frontend ist TypeScript mit Three.js und Vite, ohne UI-Framework.
 
 ## Starten
 
-Eine öffentliche Demo gibt es nicht. Für die Einladung brauchst du Node 22.12 oder neuer:
+Eine öffentliche Demo gibt es nicht, aber du kannst sie selbst starten. Du brauchst Node 22.12 oder neuer:
 
 ```sh
 npm install
 npm run dev
 ```
 
-Das Spiel braucht zusätzlich PHP ab 8.4 mit SQLite und mbstring sowie Composer. In einem zweiten Terminal:
+Öffne `/demo` unter der Adresse, die der Befehl ausgibt. Eine Leiste am unteren Rand führt dich durch ein erfundenes Spiel, von der Einladung bis zum Finale. Zeig sie deinem Gast nicht, sie verrät das Finale.
+
+Ein eigenes Spiel braucht zusätzlich PHP ab 8.4 mit SQLite und mbstring sowie Composer. In einem zweiten Terminal:
 
 ```sh
 composer --working-dir=api install
-cp config/players.example.json config/players.json
 npm run api
 ```
 
-Öffne dann `/ich/erste` oder `/ich/zweite` unter der Adresse, die `npm run dev` ausgibt.
+Öffne dann `/einrichten`. Trag zwei Namen ein und wähle für beide ein Haus. Danach bekommt jeder von euch einen persönlichen Link. Alles andere auf der Seite ist schon ausgefüllt: der Brief, sieben Abende an den Tagen, an denen die Folgen in Deutschland erscheinen, und je vier Fragen. Ist die Staffel vorbei, beginnen die Abende an einem der nächsten Montage.
 
-Diese persönlichen Links sind keine Passwörter. Wer einen kennt, kann als diese Person spielen. Lass die App also im Heimnetz oder setze einen Login davor.
+Wer diese Seite zuerst öffnet, legt das Spiel an, und wer einen persönlichen Link kennt, kann als diese Person spielen. Lass die App also im Heimnetz oder setze einen Login davor.
 
 | Befehl | Was er macht |
 |---|---|
@@ -75,11 +76,24 @@ Diese persönlichen Links sind keine Passwörter. Wer einen kennt, kann als dies
 
 ## Anpassen
 
+Dafür musst du keinen Code anfassen. Wer das Spiel angelegt hat, ändert auf der Seite `/einrichten`
+
+- Namen und Häuser. Stundengläser, Kerzen, Banner und Feuerwerk richten sich danach
+- den Brief, mit Vorschau daneben
+- die Zahl der Abende (zwei bis acht), ihre Termine und Folgen
+- die Fragen des Tippspiels und ihre Antworten
+
+<p align="center"><img src="docs/setup.webp" width="600" alt="Die Einrichtungsseite: zwei Namen, je vier Stundengläser zur Auswahl und der Brief mit einer Vorschau auf Pergament"></p>
+
+Termine kannst du jederzeit verschieben, und vergangene Abende sind im Brief durchgestrichen. Sobald einer von euch für einen Abend Tipps versiegelt hat, stehen dessen Fragen und die Zahl der Abende fest.
+
+Wer mehr will, forkt das Repo. Die Vorgaben und die übrigen Texte stehen in Dateien. Nach einer Änderung einmal `npm run build` ausführen.
+
 | Datei | Inhalt |
 |---|---|
-| `config/players.json` | eure Namen und persönlichen Links |
-| `config/story.json` | der Brief und die übrigen Texte der Geschichte |
-| `config/evenings.json` | Termine und Fragen |
+| `config/story.json` | der vorgegebene Brief, die Namen der Häuser und die übrigen Texte der Geschichte |
+| `config/evenings.json` | die Erscheinungstage, die vorgegebenen Abende und Fragen |
+| `config/demo.json` | das erfundene Spiel der Demo |
 | `public/audio/title.mp3` | eigene Musik statt des Walzers (von Git ignoriert) |
 
 Wie du Modelle, Bilder oder Töne neu erzeugst, steht in [`tools/README.md`](tools/README.md). Den Aufbau des Codes beschreibt [`CLAUDE.md`](CLAUDE.md).
@@ -94,7 +108,9 @@ composer --working-dir=api install --no-dev
 docker compose -f deploy/compose.yaml up -d
 ```
 
-Die App läuft dann unter `http://localhost:8082`. Damit eure Handys sie erreichen, setzt du die Adresse des Rechners vor den letzten Befehl, zum Beispiel `LISTEN=192.168.1.10:8082`. `--no-dev` entfernt PHPUnit. Führe vor dem nächsten Testlauf `composer --working-dir=api install` aus.
+Die App läuft dann unter `http://localhost:8082`, eingerichtet wird sie unter `/einrichten`. Eure Handys erreichen sie nur, wenn du die Adresse des Rechners vor den letzten Befehl setzt, zum Beispiel `LISTEN=192.168.1.10:8082`. Mach das vor dem Einrichten, dann stimmen auch die persönlichen Links.
+
+Alles Eingerichtete, die Links, Tipps und Fotos liegen im Docker-Volume `eulenpost_data`. Für einen Neuanfang beendest du die App mit `docker compose -f deploy/compose.yaml down -v`. Das löscht sie alle. `--no-dev` entfernt PHPUnit. Führe vor dem nächsten Testlauf `composer --working-dir=api install` aus.
 
 ## Inoffizielles Fanprojekt
 

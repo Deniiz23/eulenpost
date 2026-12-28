@@ -1,11 +1,13 @@
 import { rmSync } from 'node:fs';
 import { type APIRequestContext, expect, type Page, test as base } from '@playwright/test';
-import evenings from '../config/evenings.json' with { type: 'json' };
 import story from '../config/story.json' with { type: 'json' };
+import { propose } from '../src/plan';
 
-/** The keys in `config/players.example.json`. */
-export const PLAYERS = ['erste', 'zweite'] as const;
+/** The keys of both players. Every test gets new ones. */
+export let PLAYERS: readonly string[] = [];
 type Player = 0 | 1;
+/** Seven evenings: 25 December 2026, then every Monday from 4 January to 8 February 2027. */
+export const PLAN = propose(new Date('2026-12-21T12:00'));
 
 /** WebKit has no option to mute a page, so everything connected to the speakers goes through a gain of zero. */
 const mute = () => {
@@ -24,10 +26,17 @@ const mute = () => {
   } as typeof AudioNode.prototype.connect;
 };
 
-/** Every test starts with an empty game and fails on an uncaught error of the page. */
-export const test = base.extend({
-  page: async ({ page }, use) => {
+/** Every test starts with an empty game and fails on an uncaught error of the page. `players` null leaves the game without its setup. */
+export const test = base.extend<{ players: readonly { name: string; house: string }[] | null }>({
+  players: [[{ name: 'Clara', house: 'rubies' }, { name: 'Moritz', house: 'ambers' }], { option: true }],
+  page: async ({ page, players, playwright, baseURL }, use) => {
     rmSync(`${import.meta.dirname}/.data/game.sqlite`, { force: true });
+    if (players) {
+      // Of its own, so that its cookie does not sign in the test.
+      const stranger = await playwright.request.newContext({ baseURL });
+      PLAYERS = (await (await stranger.post('/api/setup', { data: { players, plan: PLAN } })).json()).players.map(({ key }: { key: string }) => key);
+      await stranger.dispose();
+    }
     await page.addInitScript(mute);
     const errors: Error[] = [];
     page.on('pageerror', (error) => errors.push(error));
@@ -44,7 +53,7 @@ export const send = async (request: APIRequestContext, player: Player, path: str
 };
 
 /** The first option for the first `hits` questions, the second option for the rest. */
-export const answers = (evening: number, hits: number) => Object.fromEntries(evenings[evening - 1]!.questions.map(({ id, options }, i) => [id, options[i < hits ? 0 : 1]!]));
+export const answers = (evening: number, hits: number) => Object.fromEntries(PLAN.evenings[evening - 1]!.questions.map(({ id, options }, i) => [id, options[i < hits ? 0 : 1]!]));
 
 /** Both have accepted. Six evenings are solved, 130 points each, and the tips for the last one are sealed. */
 export const playUntilFinale = async (request: APIRequestContext) => {

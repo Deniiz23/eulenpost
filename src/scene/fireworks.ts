@@ -290,7 +290,7 @@ const createSmoke = (flyers: readonly Flyer[], uniforms: FireUniforms) => {
           vCloud = vPlace * 0.3 + fract(puff.xy * vec2(3.7, 5.3)) + vec2(0.0, -0.05 * age);
           vTone = ember(tones[int(fate.w + 0.5)]);
           // No flash outshines the others, and none turns yellow-green on its way from white to its colour.
-          if (smoke <= 0.0) vTone = vec3(vTone.rg, 0.25 * vTone.g) * 0.05 / vTone.g;
+          if (smoke <= 0.0) vTone = vTone.r > 0.5 ? vec3(vTone.rg, 0.25 * vTone.g) * 0.05 / vTone.g : vTone * 0.3;
           vLook = vec3(fate.z * (smoke > 0.0 ? exp(-2.4 * age) : smoke < 0.0 ? 1.0 : pow(1.0 - share, 3.0)), smoothstep(0.0, 0.1, share) * pow(1.0 - share, 1.6) * smoke, smoke);
           vec4 view = modelViewMatrix * vec4(puff.xyz + vec3(0.0, smoke > 0.0 ? 0.22 * age : 0.0, 0.0), 1.0);
           view.xy += vPlace * puff.w * (smoke > 0.0 ? 0.5 + 0.9 * (1.0 - exp(-1.6 * age)) : 1.0);

@@ -53,7 +53,7 @@ make_candle() {
 
 make_hourglass() {
 	local kind
-	for kind in frame rubies ambers rubies-top ambers-top; do
+	for kind in frame {rubies,ambers,sapphires,emeralds}{,-top}; do
 		python hourglass/render.py "$cache/$kind.png" $kind 200
 		cwebp -quiet -q 86 -alpha_q 92 "$cache/$kind.png" -o $textures/hourglass-$kind.webp
 	done

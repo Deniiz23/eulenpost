@@ -2,7 +2,7 @@ import { answers, expect, fillIn, open, send, test } from './app';
 
 test('an evening from the tips to the points', async ({ page, request }) => {
   await send(request, 0, 'acceptance', {});
-  await open(page, 0, '2027-01-04T19:00:00+01:00');
+  await open(page, 0, '2027-01-04T19:00');
   await expect(page.locator('#countdown')).toHaveText('Heute Abend');
 
   await page.locator('#tips-open').click();
@@ -19,7 +19,7 @@ test('an evening from the tips to the points', async ({ page, request }) => {
 
 test('the book keeps a sentence', async ({ page, request }) => {
   await send(request, 0, 'acceptance', {});
-  await open(page, 0, '2027-01-04T23:00:00+01:00');
+  await open(page, 0, '2027-01-04T23:00');
   await page.locator('#book-open').click();
   const sentence = page.getByRole('textbox', { name: 'Dein Satz zu diesem Abend' });
   // The book opens at its cover as long as it is empty.

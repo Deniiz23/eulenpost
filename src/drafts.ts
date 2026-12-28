@@ -1,12 +1,9 @@
+import { storage } from './storage';
+
 const PREFIX = 'draft-';
 
-/** Private windows may refuse the storage, then a draft lasts until the page closes. */
-const drafted = new Map<string, string>();
-try {
-  for (const [key, text] of Object.entries(localStorage)) if (key.startsWith(PREFIX)) drafted.set(key.slice(PREFIX.length), text);
-} catch (error) {
-  console.warn(error);
-}
+/** Without a storage a draft lasts until the page closes. */
+const drafted = new Map(storage.entries().flatMap(([key, text]) => (key.startsWith(PREFIX) ? [[key.slice(PREFIX.length), text] as const] : [])));
 
 /** Unfinished tips and texts that have not reached the server yet. */
 export const drafts = {
@@ -16,11 +13,6 @@ export const drafts = {
   set(name: string, text: string | undefined) {
     if (text === undefined) drafted.delete(name);
     else drafted.set(name, text);
-    try {
-      if (text === undefined) localStorage.removeItem(PREFIX + name);
-      else localStorage.setItem(PREFIX + name, text);
-    } catch (error) {
-      console.warn(error);
-    }
+    storage.set(PREFIX + name, text);
   },
 };

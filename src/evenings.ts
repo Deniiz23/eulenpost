@@ -1,35 +1,45 @@
-import evenings from '../config/evenings.json';
-
-const ZONE = 'Europe/Berlin';
-const DAY = 24 * 60 * 60 * 1000;
-
-export interface Question {
-  id: string;
-  text: string;
-  /** `{0}` and `{1}` stand for the names of the players. */
-  options: readonly string[];
-}
+import { DAY, type PlannedEvening, propose, type Question } from './plan';
+import { inWords } from './story';
 
 export interface Evening {
   start: string;
   episodes: readonly number[];
-  /** Points for every hit, unless they are the usual ten. */
-  worth?: number;
+  /** Points for every hit. */
+  worth: number;
   questions: readonly Question[];
 }
 
-/** To move an evening or change its questions, edit `config/evenings.json`. */
-export const EVENINGS: readonly Evening[] = evenings;
+/** Numbers the episodes one after the other. The last evening is the finale and counts twice, as in `Evening.php`. */
+export const number = (planned: readonly PlannedEvening[]): Evening[] => {
+  let seen = 0;
+  return planned.map(({ start, episodes, questions }, i) => ({
+    start,
+    episodes: Array.from({ length: episodes }, () => (seen += 1)),
+    worth: i === planned.length - 1 ? 20 : 10,
+    questions,
+  }));
+};
 
-const isoDay = new Intl.DateTimeFormat('sv-SE', { timeZone: ZONE });
-const shortDay = new Intl.DateTimeFormat('de-DE', { timeZone: ZONE, weekday: 'short', day: 'numeric', month: 'long' });
-const longDay = new Intl.DateTimeFormat('de-DE', { timeZone: ZONE, weekday: 'long', day: 'numeric', month: 'long' });
-const numericDay = new Intl.DateTimeFormat('de-DE', { timeZone: ZONE, day: 'numeric', month: 'numeric' });
-const clock = new Intl.DateTimeFormat('de-DE', { timeZone: ZONE, hour: 'numeric', minute: '2-digit' });
+/** The evenings of the plan. Until the server has sent it, and without a server, they are the proposal from today on. */
+export let EVENINGS: readonly Evening[] = number(propose(new Date()).evenings);
+export const arrange = (planned: readonly PlannedEvening[]) => {
+  EVENINGS = number(planned);
+};
 
-/** Counts calendar days in Berlin, whatever the time of day. */
-export const daysUntil = ({ start }: Evening, now: Date) =>
-  Math.round((Date.parse(isoDay.format(new Date(start))) - Date.parse(isoDay.format(now))) / DAY);
+/** What a text may say about the evenings: `{abende}` and `{folgen}`. There are always at least two of both. */
+export const totals = (evenings = EVENINGS) => ({
+  abende: `${inWords(evenings.length)} Abende`,
+  folgen: `${inWords(evenings.flatMap(({ episodes }) => episodes).length)} Folgen`,
+});
+
+const shortDay = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: 'numeric', month: 'long' });
+const longDay = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+const numericDay = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'numeric' });
+const clock = new Intl.DateTimeFormat('de-DE', { hour: 'numeric', minute: '2-digit' });
+
+const dayOf = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+/** Counts calendar days, whatever the time of day. */
+export const daysUntil = ({ start }: Evening, now: Date) => (dayOf(new Date(start)) - dayOf(now)) / DAY;
 
 /**
  * The first evening that is not over, or -1 after the finale. Nobody knows when the two really watch:
@@ -44,8 +54,9 @@ export const formatShortDay = ({ start }: Evening) => shortDay.format(new Date(s
 export const formatLongDay = ({ start }: Evening) => longDay.format(new Date(start));
 export const formatNumericDay = ({ start }: Evening) => numericDay.format(new Date(start));
 
+/** `Folge 3`, `Folgen 1 und 2` or `Folgen 1 bis 4` */
 export const formatEpisodes = ({ episodes }: Evening) =>
-  episodes.length > 1 ? `Folgen ${episodes.join(' und ')}` : `Folge ${episodes[0]}`;
+  episodes.length > 1 ? `Folgen ${episodes[0]} ${episodes.length > 2 ? 'bis' : 'und'} ${episodes.at(-1)}` : `Folge ${episodes[0]}`;
 
 export function formatCountdown(evening: Evening, now: Date) {
   const days = daysUntil(evening, now);

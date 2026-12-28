@@ -16,10 +16,10 @@ const tell = (page: string) =>
 export default defineConfig({
   plugins: [{ name: 'story', transformIndexHtml: tell }],
   // MIT and the font license ask for their text in every copy.
-  build: { license: { fileName: 'licenses.txt' } },
+  build: { license: { fileName: 'licenses.txt' }, rolldownOptions: { input: ['index.html', 'einrichten.html', 'demo.html'] } },
   server: {
     proxy: { '/api/': api, '/ich/': api },
-    // Vite's own list, plus the personal links and the tips. The server is open to the whole WLAN.
-    fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/config/players.json', '**/api/var/**'] },
+    // Vite's own list, plus the database with the personal links and the tips. The server is open to the whole WLAN.
+    fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/api/var/**'] },
   },
 });

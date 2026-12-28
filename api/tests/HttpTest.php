@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Eulenpost\Tests;
 
+use Eulenpost\Store;
 use PHPUnit\Framework\TestCase;
 
 /** Access and routing: runs `public/index.php` in PHP's built-in web server. */
 final class HttpTest extends TestCase
 {
-    private const string HOST = '127.0.0.1:8791';
-
+    private static string $host;
     private static string $directory;
     /** @var resource */
     private static $server;
@@ -19,11 +19,14 @@ final class HttpTest extends TestCase
     {
         self::$directory = sys_get_temp_dir().'/eulenpost-'.bin2hex(random_bytes(4));
         mkdir(self::$directory);
-        copy(__DIR__.'/evenings.json', self::$directory.'/evenings.json');
-        file_put_contents(self::$directory.'/players.json', '[{"name":"Erste","key":"key-1"},{"name":"Zweite","key":"Key-2"},{"name":"Dritte","key":"Müller"}]');
+        self::seat();
         file_put_contents(self::$directory.'/index.html', 'The app');
-        self::$server = proc_open([\PHP_BINARY, '-S', self::HOST, __DIR__.'/../public/index.php'], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, null, ['CONFIG_DIR' => self::$directory, 'DATA_DIR' => self::$directory, 'SITE_DIR' => self::$directory]);
-        for ($i = 0; $i < 50 && !@fsockopen('127.0.0.1', 8791); ++$i) {
+        // The system names a free port.
+        $socket = stream_socket_server('tcp://127.0.0.1:0');
+        self::$host = stream_socket_get_name($socket, false);
+        fclose($socket);
+        self::$server = proc_open([\PHP_BINARY, '-S', self::$host, __DIR__.'/../public/index.php'], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, null, ['DATA_DIR' => self::$directory, 'SITE_DIR' => self::$directory]);
+        for ($i = 0; $i < 50 && !@stream_socket_client('tcp://'.self::$host); ++$i) {
             usleep(50_000);
         }
     }
@@ -37,7 +40,7 @@ final class HttpTest extends TestCase
 
     public function testThePersonalLinkRemembersThePlayer(): void
     {
-        [$status, $body, $headers] = $this->request('GET', '/ich/Key-2/');
+        [$status, $body, $headers] = $this->request('GET', '/ich/key-2/');
         self::assertSame([200, 'The app'], [$status, $body]);
         self::assertMatchesRegularExpression('/Set-Cookie: schluessel=key-2;.*HttpOnly; SameSite=Lax/i', $headers);
 
@@ -46,9 +49,28 @@ final class HttpTest extends TestCase
         self::assertSame(1, json_decode($body, true)['me']);
     }
 
-    public function testAPersonalLinkMayHaveAnUmlaut(): void
+    public function testWhoeverSetsUpTheGameIsSignedIn(): void
     {
-        self::assertStringContainsString('Set-Cookie: schluessel=m%C3%BCller;', $this->request('GET', '/ich/M%C3%BCller')[2]);
+        $file = self::$directory.'/game.sqlite';
+        new \PDO("sqlite:$file")->exec('DELETE FROM players');
+        [$status, $body, $headers] = $this->request('POST', '/api/setup', body: json_encode(SetupTest::entries()));
+        self::seat();
+        self::assertSame(200, $status);
+        self::assertStringContainsString('Set-Cookie: schluessel='.json_decode($body, true)['players'][0]['key'].';', $headers);
+    }
+
+    public function testOnlyTheFirstPlayerSeesAndChangesTheSetup(): void
+    {
+        self::assertSame(403, $this->request('GET', '/api/setup')[0]);
+        self::assertSame(403, $this->request('GET', '/api/setup', 'key-2')[0]);
+        self::assertSame(403, $this->request('POST', '/api/setup', body: json_encode(SetupTest::entries()))[0]);
+        self::assertSame(415, $this->request('POST', '/api/setup', 'key-1', '[]', 'text/plain')[0]);
+
+        [$status, $body] = $this->request('POST', '/api/setup', 'key-1', json_encode(SetupTest::entries(['players.0.house' => 'sapphires'])));
+        self::assertSame([200, ['key-1', 'key-2']], [$status, array_column(json_decode($body, true)['players'], 'key')]);
+        $state = json_decode($this->request('GET', '/api/state', 'key-2')[1], true);
+        self::assertSame(['sapphires', 'emeralds'], $state['houses']);
+        self::assertSame(SetupTest::entries()['plan'], $state['plan']);
     }
 
     public function testAWrongLinkStillOpensTheInvitation(): void
@@ -96,10 +118,17 @@ final class HttpTest extends TestCase
         self::assertSame(422, $this->request('POST', '/api/wish', 'key-1', '{}')[0]);
     }
 
+    private static function seat(): void
+    {
+        $store = new Store(self::$directory.'/game.sqlite');
+        $store->savePlan(SetupTest::entries()['plan']);
+        $store->savePlayers([['name' => 'Erste', 'house' => 'rubies', 'key' => 'key-1'], ['name' => 'Zweite', 'house' => 'emeralds', 'key' => 'key-2']]);
+    }
+
     /** @return array{int, string, string} status, body and headers */
     private function request(string $method, string $path, string $key = '', string $body = '', string $type = 'application/json'): array
     {
-        $answer = file_get_contents('http://'.self::HOST.$path, context: stream_context_create(['http' => [
+        $answer = file_get_contents('http://'.self::$host.$path, context: stream_context_create(['http' => [
             'method' => $method,
             'header' => ["Cookie: schluessel=$key", "Content-Type: $type"],
             'content' => $body,

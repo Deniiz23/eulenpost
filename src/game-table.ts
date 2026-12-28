@@ -1,14 +1,14 @@
-import { createBook, pageOf, WISH_PAGE } from './book';
+import { createBook, pageOf, wishPage } from './book';
 import { type Ceremony, verdict } from './ceremony';
-import { EVENINGS } from './evenings';
+import { EVENINGS, totals } from './evenings';
 import { askedEvening, ceremonySteps, formatGains, gainsOf, type GameState, gemLevels, isFinished, leaders, pendingEvenings, type Phase, phaseOf, possessive, request, solvedEvenings } from './game';
+import { GLOWS, type House } from './houses';
 import { query } from './query';
-import { fill, STORY } from './story';
+import { fill, inWords, STORY } from './story';
 import { createTipSheet } from './tip-sheet';
 
 /** Milliseconds between two requests for what the other player did. */
 const REFRESH = 15_000;
-const LAST = EVENINGS.length - 1;
 
 const ACTIONS: Record<Phase, string> = {
   open: 'Tipps abgeben',
@@ -31,16 +31,25 @@ interface TableEvents {
   onAwaited(): void;
   /** The award ceremony. @returns once it is over or called off */
   onAward(ceremony: Ceremony): Promise<void>;
-  /** The cup stands at its place on the page, for these winners. Without them it is gone. */
-  onCup(cup: Element, houses?: readonly number[]): void;
+  /** The cup stands at its place on the page, for these winning houses. Without them it is gone. */
+  onCup(cup: Element, houses?: readonly House[]): void;
 }
+
+/** What the page is made for, only once. After a change it has to load again. */
+const table = ({ me, names, houses, plan }: GameState) => JSON.stringify([me, names, houses, plan]);
 
 /** The game on the overview: two hourglasses with the points and the way to the tips. */
 export function createGameTable(first: GameState, { onChange, onOpen, onTurn, onSeal, onBurn, onClose, onAwaited, onAward, onCup }: TableEvents) {
+  const LAST = EVENINGS.length - 1;
   let state = first;
   let selected = 0;
   /** Names the player this page belongs to, the cookie may have changed since. */
-  const send = (path: string, body: unknown) => request(`${path}?player=${first.me}`, body);
+  const send = async (path: string, body: unknown) => {
+    const latest = await request(`${path}?player=${first.me}`, body);
+    if (table(latest) === table(first)) return latest;
+    location.reload();
+    return new Promise<never>(() => {});
+  };
   const page = query('#overview');
   const note = query('#tips-note');
   const openButton = query<HTMLButtonElement>('#tips-open');
@@ -51,7 +60,8 @@ export function createGameTable(first: GameState, { onChange, onOpen, onTurn, on
   const dialog = query<HTMLDialogElement>('#tips');
   const template = query<HTMLTemplateElement>('#hourglass');
 
-  const glasses = ['rubies', 'ambers'].map((gems, player) => {
+  const glasses = state.houses.map((gems, player) => {
+    page.style.setProperty(`--house-${player}`, GLOWS[gems]);
     const glass = (template.content.cloneNode(true) as DocumentFragment).querySelector('figure')!;
     // WebKit does not paint a mask that arrives after the first frame.
     const showStones = () => glass.style.setProperty('--stones', `url(/textures/hourglass-${gems}.webp)`);
@@ -79,20 +89,23 @@ export function createGameTable(first: GameState, { onChange, onOpen, onTurn, on
     const [first, tie] = leaders(state);
     return tie === undefined ? fill(STORY.cup.winner, { name: state.names[first!]! }) : STORY.cup.tie;
   };
+  const winningHouses = () => leaders(state).map((player) => state.houses[player]!);
   const wishers = () => leaders(state).filter((player) => state.book.wished[player]);
 
   const closing = () => {
     const [first, second] = wishers();
     if (second !== undefined) return STORY.cup.wishes;
     if (first !== undefined) return fill(STORY.cup.wish, { names: possessive(state.names[first]!) });
-    return fill(STORY.cup.total, { points: state.points[0]! + state.points[1]! });
+    return fill(STORY.cup.total, { points: state.points[0]! + state.points[1]!, ...totals() });
   };
 
   const notes = (phase: Phase) => {
     const other = state.names[1 - state.me]!;
     const evening = state.evenings[selected]!;
+    const { length } = EVENINGS[selected]!.questions;
+    const asks = `${inWords(length).replace(/^./, (letter) => letter.toUpperCase())} ${length > 1 ? 'Fragen' : 'Frage'}`;
     const isNew = !state.evenings.some(({ submitted }) => submitted[state.me]);
-    const rules = selected === LAST ? 'Im Finale zählt jeder Treffer doppelt. ' : isNew ? 'Vier Fragen zum Abend, zehn Punkte je Treffer. ' : '';
+    const rules = selected === LAST ? 'Im Finale zählt jeder Treffer doppelt. ' : isNew ? `${asks} zum Abend, zehn Punkte je Treffer. ` : '';
     return {
       open: rules + (evening.submitted[1 - state.me] ? `${other} hat schon getippt.` : 'Geheim, bis beide versiegelt haben.'),
       waiting: `Versiegelt. Jetzt fehlt noch ${other}.`,
@@ -115,7 +128,7 @@ export function createGameTable(first: GameState, { onChange, onOpen, onTurn, on
   const bookmark = () => {
     const asked = askedEvening(state);
     if (asked !== -1) return { label: `${state.names[1 - state.me]} fragt dich etwas`, page: pageOf(asked) };
-    if (selected === LAST && isFinished(state) && wishers().length) return { label: STORY.book.wish, page: WISH_PAGE };
+    if (selected === LAST && isFinished(state) && wishers().length) return { label: STORY.book.wish, page: wishPage() };
     return { label: 'Unser Buch', page: pageOf(selected) };
   };
 
@@ -136,9 +149,10 @@ export function createGameTable(first: GameState, { onChange, onOpen, onTurn, on
     await onAward({
       cup,
       steps: ceremonySteps(state),
-      houses: leaders(state),
+      houses: winningHouses(),
+      rivals: state.houses,
       winner: praise(),
-      wish: bookmark().page === WISH_PAGE ? bookButton : undefined,
+      wish: bookmark().page === wishPage() ? bookButton : undefined,
       paint,
       say(text) {
         title = text;
@@ -187,7 +201,7 @@ export function createGameTable(first: GameState, { onChange, onOpen, onTurn, on
     const phase = phaseOf(state.evenings[selected]!, state.me);
     const waits = isOver && !isGiven;
     if (waits && !award) onAwaited();
-    const calls = isOver && isGiven && bookmark().page === WISH_PAGE;
+    const calls = isOver && isGiven && bookmark().page === wishPage();
     openButton.textContent = waits ? 'Zur Siegerehrung' : ACTIONS[phase];
     openButton.disabled = waits && award !== undefined;
     // The sheet would show the solution before the ceremony can.
@@ -212,7 +226,7 @@ export function createGameTable(first: GameState, { onChange, onOpen, onTurn, on
       heading.textContent = isGiven ? praise() : STORY.cup.open;
     }
     // While the ceremony runs, it leads the scene.
-    if (!award) onCup(cup, stands ? leaders(state) : undefined);
+    if (!award) onCup(cup, stands ? winningHouses() : undefined);
   };
 
   const sheet = createTipSheet(async (kind, evening, answers) => {
@@ -261,7 +275,7 @@ export function createGameTable(first: GameState, { onChange, onOpen, onTurn, on
     const before = state;
     try {
       const latest = await request('state');
-      if (latest.me !== first.me) return location.reload();
+      if (table(latest) !== table(first)) return location.reload();
       // Saving was faster, or the sheet is in use.
       if (state !== before || isBusy()) return;
       // Nothing new: rendering again would make screen readers repeat the page.

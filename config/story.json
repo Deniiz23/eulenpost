@@ -9,16 +9,26 @@
     "replay": "Noch einmal fliegen lassen"
   },
   "letter": {
-    "greeting": "Hallo du,",
+    "greeting": "Hallo {gast},",
     "paragraphs": [
       "hiermit bist du herzlich eingeladen, die kommenden Wochen mit mir in einer Welt voller Magie zu verbringen.",
-      "Dich erwarten sieben Abende, acht Folgen, Butterbier und ein Platz neben mir auf dem Sofa.",
+      "Dich erwarten {abende}, {folgen}, Butterbier und ein Platz neben mir auf dem Sofa.",
       "Bring gute Laune mit. Um den Zauberstab kümmere ich mich."
     ],
-    "signature": "Deine Eule"
+    "signature": "{ich}"
   },
-  "evenings": "Unsere sieben Abende",
+  "unnamed": {
+    "ich": "Deine Eule",
+    "gast": "du"
+  },
+  "evenings": "Unsere {abende}",
   "unreachable": "Die Eule kommt gerade nicht durch.",
+  "houses": {
+    "rubies": "Gryffindor",
+    "ambers": "Hufflepuff",
+    "sapphires": "Ravenclaw",
+    "emeralds": "Slytherin"
+  },
   "cup": {
     "name": "Der Hauspokal",
     "open": "Wer gewinnt den Hauspokal?",
@@ -28,15 +38,15 @@
     "ready": "Alle Abende sind aufgelöst. Der Hauspokal wartet.",
     "wish": "Im Pokal wartet {names} Wunsch.",
     "wishes": "Im Pokal warten eure Wünsche.",
-    "total": "Zusammen {points} Punkte in sieben Abenden."
+    "total": "Zusammen {points} Punkte in {abende}n."
   },
   "ceremony": {
     "soon": "Gleich öffnen sich die Tore …",
-    "evenings": "Sieben Abende …",
+    "evenings": "Abend für Abend …",
     "finale": "Und nun das Finale …"
   },
   "book": {
-    "title": "Das Buch unserer sieben Abende",
+    "title": "Das Buch unserer {abende}",
     "sealed": "Sätze und Fotos von {name} bleiben für dich versiegelt, bis der Hauspokal vergeben ist.",
     "opened": "Der Hauspokal ist vergeben. Alle Siegel sind gebrochen.",
     "makeWish": "Ein Wunsch für den Pokal",

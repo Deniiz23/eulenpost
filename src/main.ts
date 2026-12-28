@@ -6,15 +6,18 @@ import { acceptance } from './acceptance';
 import { createNightSounds } from './audio/night-sounds';
 import { burnPage } from './burning';
 import { AFTERWARDS, holdCeremony } from './ceremony';
-import { EVENINGS, formatEpisodes, formatShortDay, formatTime } from './evenings';
+import { element } from './element';
+import { arrange, daysUntil, EVENINGS, formatEpisodes, formatShortDay, formatTime, totals } from './evenings';
 import { request } from './game';
 import { createGameTable } from './game-table';
 import { createWriting, type Quill } from './handwriting';
 import { createOverview } from './overview';
+import { type Letter, propose } from './plan';
 import { query } from './query';
 import type { Award, Stage, StageEvents } from './scene/stage';
 import { createStill } from './scene/still';
-import { STORY } from './story';
+import { DEMO } from './storage';
+import { fill, STORY } from './story';
 
 /** Milliseconds the invitation waits for the server of the game. */
 const PATIENCE = 2500;
@@ -24,6 +27,9 @@ const RETRY = 5000;
 const HALL_PATIENCE = 40;
 /** Seconds from the first look at the overview to the first candle, and from one to the next. */
 const CANDLES = { wait: 0.7, each: 0.24 };
+
+/** What the stroke through an evening behind us sounds like. The stylesheet draws it as long. */
+const STROKE = { letters: 12, seconds: 0.55 };
 
 const startButton = query<HTMLButtonElement>('#start');
 const startLabel = query('#start-label');
@@ -61,34 +67,42 @@ const quill: Quill = {
   write: (letters, seconds) => sounds?.write(letters, seconds),
   lift: () => sounds?.lift(),
 };
-const letter = createWriting(
-  letterPage,
-  [
-    [query('#greeting'), STORY.letter.greeting],
-    ...STORY.letter.paragraphs.map((text) => {
-      const paragraph = document.createElement('p');
-      query('#paragraphs').append(paragraph);
-      return [paragraph, text] as const;
-    }),
-    [query('#signature'), STORY.letter.signature],
-  ],
-  quill,
-);
-const schedule = createWriting(
-  schedulePage,
-  [
-    [query('#schedule-title'), STORY.evenings],
-    ...EVENINGS.flatMap((evening) => {
-      const [item, day, episodes] = [document.createElement('li'), document.createElement('span'), document.createElement('span')];
-      item.append(day, episodes);
-      query('#plan').append(item);
-      return [[day, formatShortDay(evening)], [episodes, formatEpisodes(evening)]] as const;
-    }),
-    [query('#schedule-hint'), `Immer gegen ${formatTime(EVENINGS[0]!)}`],
-  ],
-  quill,
-  60,
-);
+/** Who writes to whom, and what. Until the server knows, the owl writes the proposal to anybody. */
+let names: Record<'ich' | 'gast', string> = STORY.unnamed;
+let words: Letter = propose(new Date()).letter;
+
+/** Puts the letter on its first page and the evenings on the second. The ones behind us will be crossed out. */
+const compose = () => {
+  const tell = (text: string) => fill(text, { ...names, ...totals() });
+  const paragraphs = words.text.split(/\s*\n\s*/).map((text) => [element('p'), tell(text)] as const);
+  query('#paragraphs').replaceChildren(...paragraphs.map(([paragraph]) => paragraph));
+  const evenings = EVENINGS.map((evening, i) => {
+    const [day, episodes] = [element('span'), element('span')];
+    const isOver = game?.solved().includes(i) || (!game?.pending().includes(i) && daysUntil(evening, new Date()) < 0);
+    const item = element('li', '', day, episodes, ...(isOver ? [element('span', 'visually-hidden', ', vorbei'), element('span', 'stroke')] : []));
+    return { item, lines: [[day, formatShortDay(evening)], [episodes, formatEpisodes(evening)]] as const };
+  });
+  query('#plan').replaceChildren(...evenings.map(({ item }) => item));
+  const strokes = schedulePage.querySelectorAll<HTMLElement>('.stroke');
+  strokes.forEach((stroke, i) => stroke.style.setProperty('--index', String(i)));
+  const times = [...new Set(EVENINGS.map(formatTime))];
+  return {
+    letter: createWriting(letterPage, [[query('#greeting'), tell(words.greeting)], ...paragraphs, [query('#signature'), tell(words.signature)]], quill),
+    schedule: createWriting(
+      schedulePage,
+      [
+        [query('#schedule-title'), tell(STORY.evenings)],
+        ...evenings.flatMap(({ lines }) => lines),
+        [query('#schedule-hint'), times.length > 1 ? 'Die Uhrzeit verraten dir die Kerzen' : `Immer gegen ${times[0]}`],
+      ],
+      quill,
+      60,
+    ),
+  };
+};
+
+let pages: ReturnType<typeof compose> | undefined;
+schedulePage.addEventListener('animationstart', ({ animationName }) => animationName === 'strike' && quill.write(STROKE.letters, STROKE.seconds));
 
 const events: StageEvents = {
   onWingbeat: (strength) => sounds?.wingbeat(strength),
@@ -179,6 +193,10 @@ const sendAcceptance = () => request('acceptance', {}).then(acceptance.arrive, c
 const joinGame = async () => {
   try {
     const state = await request('state', undefined, PATIENCE);
+    // Before the game, which counts on the evenings.
+    arrange(state.plan.evenings);
+    overview.arrange();
+    [names, words] = [{ ich: state.names[0]!, gast: state.names[1]! }, state.plan.letter];
     game = createGameTable(state, {
       onChange: () => overview.refresh(),
       onOpen(beforeAward) {
@@ -222,11 +240,17 @@ const joinGame = async () => {
         if (await attend()) await attend();
       },
       onCup(cup, houses) {
-        award = houses && { place: () => cup.getBoundingClientRect(), houses, ...AFTERWARDS };
+        award = houses && { place: () => cup.getBoundingClientRect(), houses, rivals: state.houses, ...AFTERWARDS };
         void showAward();
       },
     });
     overview.refresh();
+    // The letter was open before the server answered, and shows the proposal.
+    if (dialog.open && !acceptButton.disabled) {
+      clearPages();
+      pages = compose();
+      if (dialog.classList.contains('is-visible')) (letterPage.hidden ? pages.schedule : pages.letter).finish();
+    }
     // Safari forgets its storage after a week without a visit, the server does not.
     if (state.accepted) acceptance.arrive();
     else if (acceptance.isUnsent) void sendAcceptance();
@@ -260,6 +284,11 @@ const showOverview = () => {
 if (acceptance.given) {
   goHome();
   showOverview();
+  if (DEMO !== null) {
+    (await import('./demo-game')).openScene();
+    // Safari allows sound only after a real tap, and the scene has opened without one.
+    document.addEventListener('click', () => sounds && startSounds(), { once: true, capture: true });
+  }
 }
 
 const stage = await stageLoads;
@@ -278,10 +307,15 @@ const launch = () => {
   stage.launchOwl();
 };
 
+const clearPages = () => {
+  pages?.letter.clear();
+  pages?.schedule.clear();
+};
+
 const openLetter = async () => {
   openButton.hidden = true;
-  letter.clear();
-  schedule.clear();
+  clearPages();
+  pages = compose();
   letterPage.hidden = false;
   schedulePage.hidden = true;
   turnButton.disabled = false;
@@ -296,12 +330,12 @@ const openLetter = async () => {
   await stage.openLetter(() => parchment.getBoundingClientRect());
   if (!dialog.open) return;
   dialog.classList.add('is-visible');
-  if (lessMotion) letter.finish();
+  if (lessMotion) pages?.letter.finish();
   // Once the page has faded in, unless the owl already carries the letter again.
   window.setTimeout(() => {
     if (!dialog.open) return;
     stage.hideLetter();
-    if (!lessMotion) letter.write();
+    if (!lessMotion) pages?.letter.write();
   }, 400);
 };
 
@@ -314,9 +348,9 @@ const turnPage = async () => {
   parchment.scrollTop = 0;
   query('#schedule-title').focus({ preventScroll: true });
   sounds?.rustle([0]);
-  if (lessMotion) schedule.finish();
+  if (lessMotion) pages?.schedule.finish();
   // The page has to lie still before the quill touches it.
-  else window.setTimeout(() => dialog.open && schedule.write(), 650);
+  else window.setTimeout(() => dialog.open && pages?.schedule.write(), 650);
 };
 
 /** Whether the overview lights its candles, because the answer has just arrived. */
@@ -330,7 +364,7 @@ const accept = async () => {
   letterStatus.textContent = 'Angenommen.';
   sounds?.stamp();
 
-  await burnPage(parchment, schedulePage.querySelectorAll<HTMLElement>('.word, #accept span'), (sheet, seal) => {
+  await burnPage(parchment, schedulePage.querySelectorAll<HTMLElement>('.word, .stroke, #accept span'), (sheet, seal) => {
     sounds?.enchant();
     return stage.sendAnswer(sheet, seal);
   });
@@ -369,8 +403,8 @@ soundButton.addEventListener('click', () => {
   }
 });
 const skipWriting = () => {
-  if (letterPage.classList.contains('is-writing')) letter.finish();
-  if (schedulePage.classList.contains('is-writing')) schedule.finish();
+  if (letterPage.classList.contains('is-writing')) pages?.letter.finish();
+  if (schedulePage.classList.contains('is-writing')) pages?.schedule.finish();
 };
 parchment.addEventListener('click', skipWriting);
 dialog.addEventListener('keydown', ({ key }) => {
@@ -378,8 +412,7 @@ dialog.addEventListener('keydown', ({ key }) => {
 });
 dialog.addEventListener('close', () => {
   document.body.append(homeButton, soundButton);
-  letter.clear();
-  schedule.clear();
+  clearPages();
   stage.hideLetter();
   if (acceptance.given) {
     showOverview();
