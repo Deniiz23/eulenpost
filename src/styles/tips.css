@@ -1,0 +1,102 @@
+.tip-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.options {
+  margin: 3cqh 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.7rem 0.5rem 0.5rem 2.6rem;
+  font-size: max(1.125rem, min(6.1cqw, 3.4cqh));
+  line-height: 1.3;
+  text-align: left;
+  border-bottom: 1px solid rgb(122 80 30 / 35%);
+  background: radial-gradient(circle, transparent 0.42rem, #7a1119 0.46rem 0.54rem, transparent 0.58rem) 0.4rem 0.75rem / 1.4rem 1.4rem no-repeat;
+}
+
+/* A drop of sealing wax. */
+.option[aria-pressed='true'] {
+  background-image: url('/textures/seal.webp');
+  background-position: 0.05rem 0.45rem;
+  background-size: 2.1rem 2.1rem;
+}
+
+.option small {
+  display: block;
+  font-size: 1rem;
+  color: #7a1119;
+}
+
+.tip-list {
+  margin: 1.5cqh 0;
+  font-size: max(1rem, min(5cqw, 2.75cqh));
+  line-height: 1.3;
+}
+
+.tip-list dt {
+  margin-top: 1.6cqh;
+}
+
+.tip-list dd {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0.15rem 0 0;
+  color: #7a1119;
+}
+
+.tip-name {
+  flex: 0 0 5.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #5d4126;
+}
+
+.tip-list .is-hit > :nth-child(2)::after {
+  content: ' ✓';
+}
+
+.tip-list .is-solution,
+.tip-list .is-hit {
+  color: #1d4a26;
+}
+
+.parchment .tip-result {
+  text-align: center;
+  font-size: min(7cqw, 4cqh);
+}
+
+.parchment .tip-error:empty {
+  display: none;
+}
+
+.parchment .tip-error {
+  text-align: center;
+  color: #7a1119;
+}
+
+.tip-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  font-family: 'IM Fell English', Georgia, serif;
+  font-size: 1.1875rem;
+  font-style: italic;
+}
+
+.link {
+  min-height: 3rem;
+  padding: 0 0.25rem;
+  color: #7a1119;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}

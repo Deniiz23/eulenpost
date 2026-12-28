@@ -1,0 +1,266 @@
+.overview {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden auto;
+  padding: calc(env(safe-area-inset-top) + 3.5dvh) 0.75rem calc(env(safe-area-inset-bottom) + 0.75rem);
+  text-align: center;
+  background: linear-gradient(transparent 45%, rgb(3 9 18 / calc(var(--shadow) * 0.57)) 66%, rgb(3 9 18 / var(--shadow)) 82%);
+  transition: --shadow 1.5s ease;
+  animation: arrive 1.4s ease-out;
+}
+
+/* Strength of the dark gradient behind the texts. The ceremony lowers it to show the scene. */
+@property --shadow {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 74%;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+.evening {
+  text-shadow: 0 0 0.8rem rgb(3 9 18 / 90%);
+}
+
+.evening h1,
+.evening p {
+  margin: 0;
+  font-weight: 400;
+}
+
+.evening h1 {
+  font-size: clamp(2.5rem, 12vw, 3.5rem);
+  font-style: italic;
+  line-height: 1.1;
+  outline: none;
+}
+
+.evening .episodes {
+  margin-top: 0.4rem;
+  font-size: 1.5rem;
+}
+
+.evening p {
+  font-size: 1.125rem;
+  color: #dfe6ee;
+}
+
+.candles {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 30rem;
+  /* In front of the castle rock, above the lake. */
+  margin: auto 0 11dvh;
+  padding: 0;
+  list-style: none;
+}
+
+/* A phone on its side. */
+@media (max-height: 27rem) {
+  .evening h1 {
+    font-size: 2rem;
+  }
+
+  .candles {
+    margin-bottom: 0;
+  }
+
+  .candles .candle-picture {
+    width: 2.5rem;
+  }
+}
+
+.candles li {
+  flex: 1;
+  min-width: 0;
+}
+
+.candle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0.25rem 0 0.5rem;
+  font-size: 1.0625rem;
+  color: #dfe6ee;
+}
+
+.candle-picture {
+  position: relative;
+  display: block;
+  width: min(100%, 3.65rem);
+  aspect-ratio: 200 / 480;
+  animation: float 5.5s ease-in-out calc(var(--index) * -1.7s) infinite alternate;
+}
+
+.candle img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Every second candle is mirrored, so that the copies look less alike. */
+.candles li:nth-child(even) img {
+  scale: -1 1;
+}
+
+/* Light around the flame. */
+.candle-picture::before {
+  content: '';
+  position: absolute;
+  inset: -22% -60% 52%;
+  background: radial-gradient(closest-side, rgb(255 184 92 / 42%), rgb(255 150 60 / 12%) 50%, transparent);
+}
+
+@keyframes float {
+  from {
+    translate: 0 -5px;
+  }
+  to {
+    translate: 0 5px;
+  }
+}
+
+.candle .flame {
+  position: absolute;
+  bottom: 80.5%;
+  left: 51%;
+  width: 24%;
+  margin-left: -12%;
+  overflow: visible;
+  filter: blur(0.4px);
+  transform-origin: 50% 90%;
+  animation: flicker 1.9s ease-in-out calc(var(--index) * -0.53s) infinite;
+}
+
+@keyframes flicker {
+  25% {
+    transform: scale(0.95, 1.06) skewX(2deg);
+  }
+  50% {
+    transform: scale(1.04, 0.94) skewX(-2.5deg);
+  }
+  75% {
+    transform: scale(0.97, 1.03) skewX(1deg);
+  }
+}
+
+/* After the acceptance the candles light up one after the other. */
+.is-lighting .flame {
+  animation:
+    ignite 900ms ease-out var(--lit) backwards,
+    flicker 1.9s ease-in-out calc(var(--lit) + 900ms) infinite;
+}
+
+.is-lighting .candle-picture::before {
+  animation: kindle-halo 900ms ease-out var(--lit) backwards;
+}
+
+@keyframes ignite {
+  0% {
+    opacity: 0;
+    transform: scale(0.1);
+    filter: grayscale(1) brightness(1.5) drop-shadow(0 0 5px #8cc4ff);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.5, 1.8);
+    filter: grayscale(1) brightness(1.5) drop-shadow(0 0 5px #8cc4ff);
+  }
+  100% {
+    filter: grayscale(0) brightness(1) drop-shadow(0 0 5px rgb(140 196 255 / 0%));
+  }
+}
+
+@keyframes kindle-halo {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+    scale: 1.7;
+    filter: grayscale(1);
+  }
+  100% {
+    filter: grayscale(0);
+  }
+}
+
+/* A burnt down stub, the flame is out. */
+.candle.is-over .flame,
+.candle.is-over .candle-picture::before {
+  display: none;
+}
+
+/* The wick of a solved evening still glows, in the colour of the house that won it. Both for a tie. */
+.candle.is-over[data-house] .candle-picture::before {
+  display: block;
+  inset: 50% -16% 0;
+  background: var(--shine, rgb(var(--ember)));
+  mask: radial-gradient(closest-side, rgb(0 0 0 / 62%), rgb(0 0 0 / 26%) 40%, rgb(0 0 0 / 7%) 72%, transparent);
+}
+
+.candle.is-over[data-house] .candle-picture::after {
+  content: '';
+  position: absolute;
+  top: 75.4%;
+  left: 50.5%;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin: -0.2rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff3d6, rgb(var(--ember)) 45%, rgb(var(--ember) / 0%));
+  animation: smoulder 3.4s ease-in-out calc(var(--index) * -0.9s) infinite alternate;
+}
+
+.candle[data-house='0'] {
+  --ember: 255 44 66;
+}
+
+.candle[data-house='1'] {
+  --ember: 255 158 30;
+}
+
+.candle[data-house='0 1'] {
+  --ember: 255 116 50;
+  --shine: linear-gradient(to right, rgb(255 44 66) 30%, rgb(255 158 30) 70%);
+}
+
+@keyframes smoulder {
+  from {
+    opacity: 0.55;
+  }
+}
+
+.candle.is-next .candle-picture::before {
+  background: radial-gradient(closest-side, rgb(255 196 110 / 75%), rgb(255 150 60 / 25%) 50%, transparent);
+}
+
+.candle-day {
+  padding: 0.1rem 0.45rem;
+  border-bottom: 2px solid transparent;
+}
+
+.candle[aria-pressed='true'] .candle-day {
+  color: var(--candle);
+  border-color: currentcolor;
+}
+
+/* The licence of the owl asks for it. */
+.credit {
+  margin: 0;
+  font-size: 0.75rem;
+  opacity: 0.6;
+}
+
+.credit a {
+  color: inherit;
+}

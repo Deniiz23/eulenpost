@@ -1,0 +1,76 @@
+/* Pictures of the scene: until it has loaded, and instead of it, see still.ts. */
+:root {
+  --night-picture: url('/stills/night-tall.webp') center / cover;
+  --owl-picture: url('/stills/owl-tall.webp') center / cover;
+  --home-picture: url('/stills/home-tall.webp') center / cover;
+  --hall-picture: url('/stills/hall-tall.webp') center / cover;
+}
+
+@media (min-aspect-ratio: 1) {
+  :root {
+    --night-picture: url('/stills/night-wide.webp') center / cover;
+    --owl-picture: url('/stills/owl-wide.webp') center / cover;
+    --home-picture: url('/stills/home-wide.webp') center / cover;
+    --hall-picture: url('/stills/hall-wide.webp') center / cover;
+  }
+}
+
+.is-home #stage {
+  background: var(--home-picture);
+}
+
+.is-still #stage {
+  display: none;
+}
+
+.is-still::before,
+.is-still::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--night-picture);
+}
+
+.is-still::before {
+  animation: arrive 1.4s ease;
+}
+
+.is-still.is-home::before {
+  background: var(--home-picture);
+}
+
+.is-still.is-home.is-in-hall::before {
+  background: var(--hall-picture);
+}
+
+.is-still::after {
+  background: var(--owl-picture);
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.is-still.has-owl::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candle-picture,
+  .is-still .cup:not(.is-coming),
+  .overview[data-ceremony] .candle.is-counted .candle-picture::before,
+  .has-call #book-open.quiet-first,
+  .candle .flame,
+  .candle.is-over[data-house] .candle-picture::after,
+  .is-lighting .flame,
+  .overview,
+  .is-accepted .ink,
+  .is-burning .accept img {
+    animation: none;
+  }
+
+  .gems-filling,
+  .gems-heap,
+  .overview[data-ceremony] :is(.gems-filling, .gems-heap) {
+    transition: none;
+  }
+}

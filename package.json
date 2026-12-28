@@ -1,0 +1,29 @@
+{
+  "name": "eulenpost",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "api": "mkdir -p api/var && php -S localhost:8001 api/public/index.php",
+    "build": "tsc --noEmit && tsc --noEmit -p e2e && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run",
+    "e2e": "npm run build && playwright test",
+    "check": "npm test && composer --working-dir=api test && npm run build"
+  },
+  "dependencies": {
+    "@fontsource/im-fell-english": "5.3.1",
+    "@fontsource/la-belle-aurore": "5.3.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/three": "0.188.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  }
+}

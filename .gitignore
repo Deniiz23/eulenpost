@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.venv/
+.DS_Store
+*.local
+.claude/settings.local.json
+CLAUDE.local.md
+__pycache__/
+config/players.json
+# Your own music
+public/audio/
+api/vendor/
+api/var/
+api/.phpunit.cache/
+e2e/.data/
+e2e/.results/
+tools/.cache/

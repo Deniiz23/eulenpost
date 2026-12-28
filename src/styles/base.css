@@ -1,0 +1,113 @@
+/* The small z of this typeface is as tall as a capital. */
+@font-face {
+  font-family: 'La Belle Aurore';
+  src: url('../../node_modules/@fontsource/la-belle-aurore/files/la-belle-aurore-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+7A;
+  size-adjust: 78%;
+}
+
+:root {
+  --night: #070b1c;
+  --candle: #f3cf8a;
+  font-family: 'IM Fell English', Georgia, serif;
+  color: var(--candle);
+  background: var(--night);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+}
+
+/*
+ * iOS starts the app on the home screen one status bar too short, and gives it the whole screen as soon as
+ * the page itself is that high. Everything here is fixed, so without this the page has no height at all.
+ */
+@media (display-mode: standalone) {
+  html,
+  body {
+    height: 100vh;
+  }
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* The night fades in. Whoever comes back sees a picture until the scene is there. */
+body:not(.has-stage, .is-home) #stage {
+  opacity: 0;
+}
+
+.has-stage #stage {
+  transition: opacity 1.4s ease;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--candle);
+  outline-offset: -8px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.veil {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  padding: 0 1.5rem calc(env(safe-area-inset-bottom) + 13vh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  font-size: 1.5rem;
+  font-style: italic;
+  text-shadow: 0 0 1.2rem rgb(243 207 138 / 45%);
+  /* Boats drift behind the words. */
+  background: linear-gradient(transparent 68%, rgb(3 9 18 / 45%) 82%);
+  transition: opacity 700ms ease;
+}
+
+.veil small {
+  font-size: 1.0625rem;
+  opacity: 0.75;
+}
+
+.veil.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.veil:disabled {
+  cursor: progress;
+}

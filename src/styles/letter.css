@@ -1,0 +1,317 @@
+.letter {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: #33200f;
+  background: none;
+  opacity: 0;
+}
+
+.letter[open] {
+  display: grid;
+  place-items: center;
+}
+
+.letter:modal {
+  overscroll-behavior: contain;
+}
+
+.letter::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(2 10 18 / 0%);
+  transition: background 900ms ease;
+}
+
+.letter.is-visible {
+  opacity: 1;
+  transition: opacity 300ms ease;
+}
+
+.letter.is-visible::backdrop {
+  background: rgb(2 10 18 / 45%);
+}
+
+/* The 3D sheet lands exactly here, so the picture has to fill the same box. */
+.parchment {
+  --height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  container-type: size;
+  width: min(93vw, 29rem, max(20rem, var(--height) / 1.45));
+  height: min(var(--height), 100vw * 1.9, 29rem * 1.9);
+  overflow-y: auto;
+  background: url('/textures/parchment.webp') center / 100% 100% no-repeat;
+  /* Only the answer needs it. Safari hides the page until a mask has loaded, so it is here from the start. */
+  mask: url('/textures/parchment.webp') center / 100% 100% no-repeat;
+  font-family: 'La Belle Aurore', cursive;
+}
+
+.parchment > section {
+  padding: 0 10cqw 4cqh;
+}
+
+.parchment h1,
+.parchment p {
+  margin-block: 0;
+  font-size: max(1rem, min(6.1cqw, 3.35cqh));
+  font-weight: 400;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+.parchment h1 {
+  margin-top: 6.5cqh;
+  font-size: min(9cqw, 5cqh);
+}
+
+.parchment p {
+  margin-top: 2cqh;
+}
+
+.parchment .signature {
+  margin-top: 3cqh;
+  font-size: min(8.4cqw, 4.6cqh);
+  text-align: right;
+}
+
+/* The invitation is short. A shorter sheet leaves no empty half. */
+#parchment {
+  height: min(var(--height), 100vw * 1.62, 29rem * 1.62);
+}
+
+/* The quill uncovers each word from left to right, the ink dries afterwards. */
+.word {
+  display: inline-block;
+  clip-path: inset(-40% 112% -40% -12%);
+}
+
+.is-writing .word {
+  animation:
+    write var(--time) linear var(--delay) forwards,
+    dry 1.6s ease-out var(--delay) backwards;
+}
+
+.is-written .word {
+  clip-path: none;
+  animation: none;
+}
+
+@keyframes write {
+  to {
+    clip-path: inset(-40% -14% -40% -12%);
+  }
+}
+
+@keyframes dry {
+  from {
+    color: #050309;
+  }
+}
+
+.plan {
+  margin: 1.5cqh 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: max(1rem, min(5.3cqw, 3.2cqh));
+}
+
+.plan li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block: 0.62cqh;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.turn,
+.accept {
+  visibility: hidden;
+  color: #7a1119;
+}
+
+/* The delay keeps the second half of a double tap away from the buttons. */
+.is-written :is(.turn, .accept) {
+  visibility: visible;
+  animation: appear 700ms ease 400ms backwards;
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+.turn {
+  display: block;
+  min-height: 3rem;
+  margin: 4cqh auto 0;
+  padding: 0 1rem;
+  font-family: 'IM Fell English', Georgia, serif;
+  font-size: 1.25rem;
+  font-style: italic;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.accept {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 1.5cqh auto 0;
+  padding: 0;
+  font-size: max(1.25rem, min(8cqw, 4.4cqh));
+}
+
+.accept img {
+  width: min(33cqw, 18cqh);
+  height: auto;
+  /* Held above the paper until it is pressed on. */
+  scale: 1.12;
+  rotate: -9deg;
+  translate: 0 -0.35rem;
+  filter: drop-shadow(0 0.7rem 0.5rem rgb(40 16 4 / 45%));
+}
+
+.parchment h1:focus {
+  outline: none;
+}
+
+.parchment button:focus-visible {
+  outline-color: #7a1119;
+  outline-offset: 2px;
+}
+
+.is-accepted .accept img {
+  scale: 1;
+  rotate: -4deg;
+  translate: 0 0;
+  filter: drop-shadow(0 0.05rem 0.1rem rgb(40 16 4 / 60%));
+  transition:
+    scale 150ms cubic-bezier(0.6, 0, 1, 0.6),
+    rotate 150ms ease-in,
+    translate 150ms cubic-bezier(0.6, 0, 1, 0.6),
+    filter 150ms ease-in;
+}
+
+/*
+ * The light goes down, then the 3D sheet takes over and burns, see silver-owl.ts.
+ * Paper and mask have the same shape, so only the paper gets dark.
+ */
+@property --dusk {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.is-accepted .parchment {
+  --dusk: 1;
+  --shade: rgb(calc(255 - 143 * var(--dusk)) calc(255 - 167 * var(--dusk)) calc(255 - 177 * var(--dusk)));
+  background-image: linear-gradient(var(--shade), var(--shade)), url('/textures/parchment.webp');
+  background-blend-mode: multiply;
+  background-size: 100% 100%;
+  transition: --dusk 400ms ease-out 130ms;
+  overflow: hidden;
+}
+
+.letter.is-accepted::backdrop {
+  background: rgb(2 10 18 / 0%);
+  transition: background 400ms ease-out 130ms;
+}
+
+.is-burning .parchment {
+  background: none;
+  mask: none;
+}
+
+/* Ink turns into light and leaves the paper. */
+.is-accepted .ink {
+  animation: enchant 1.1s ease-in var(--wait) both;
+}
+
+@keyframes enchant {
+  0% {
+    text-shadow: 0 0 0 rgb(150 205 255 / 0%);
+  }
+  45% {
+    color: #f2f9ff;
+    text-shadow: 0 0 0.25em #cfe8ff, 0 0 0.9em #6db4ff;
+    opacity: 1;
+    filter: blur(0);
+    translate: 0 0;
+  }
+  100% {
+    color: #f2f9ff;
+    text-shadow: 0 0 0.6em #cfe8ff, 0 0 1.4em #6db4ff;
+    opacity: 0;
+    filter: blur(4px);
+    translate: 0 -1.6rem;
+  }
+}
+
+/* WebKit does not animate brightness() above 1 inside a filter, but it does animate numbers. */
+@property --heat {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --tint {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --melt {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* The seal glows through and gives its light to the owl. */
+.is-burning .accept img {
+  filter: saturate(var(--tint)) brightness(var(--heat)) blur(var(--melt)) drop-shadow(0 0 1.2rem rgb(160 210 255 / calc((var(--heat) - 1) * 100%)));
+  transition: none;
+  animation: kindle 1.7s ease-in forwards;
+}
+
+@keyframes kindle {
+  35% {
+    --heat: 1.5;
+    opacity: 1;
+  }
+  65% {
+    --heat: 5;
+    --tint: 0.25;
+    --melt: 3px;
+    opacity: 1;
+    scale: 0.85;
+  }
+  100% {
+    --heat: 9;
+    --tint: 0;
+    --melt: 22px;
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/* Without the 3D scene the paper just fades. */
+.is-still .is-accepted .parchment {
+  opacity: 0;
+  transition:
+    --dusk 400ms ease-out 130ms,
+    opacity 900ms ease 700ms;
+}
+
+.is-still .is-burning .parchment {
+  background: linear-gradient(var(--shade), var(--shade)), url('/textures/parchment.webp');
+  background-blend-mode: multiply;
+  background-size: 100% 100%;
+  mask: url('/textures/parchment.webp') center / 100% 100% no-repeat;
+}

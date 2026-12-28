@@ -1,0 +1,17 @@
+[
+  {
+    "start": "2030-06-01T20:00:00+02:00",
+    "questions": [
+      { "id": "colour", "options": ["Rot", "Blau", "Grün"] },
+      { "id": "owl", "options": ["Ja", "Nein"] },
+      { "id": "who", "options": ["{0}", "{1}", "Niemand"] }
+    ]
+  },
+  {
+    "start": "2030-06-08T20:00:00+02:00",
+    "worth": 20,
+    "questions": [
+      { "id": "end", "options": ["Gut", "Schlecht"] }
+    ]
+  }
+]

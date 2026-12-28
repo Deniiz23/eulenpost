@@ -1,0 +1,10 @@
+/* The order counts: later rules win. */
+@import './styles/base.css';
+@import './styles/letter.css';
+@import './styles/controls.css';
+@import './styles/overview.css';
+@import './styles/game.css';
+@import './styles/ceremony.css';
+@import './styles/tips.css';
+@import './styles/book.css';
+@import './styles/pictures.css';

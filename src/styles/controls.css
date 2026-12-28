@@ -1,0 +1,63 @@
+/* Every tappable text looks alike: slanted letters in candlelight, no box. */
+.quiet {
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  font-size: 1.25rem;
+  font-style: italic;
+  white-space: nowrap;
+  text-shadow:
+    0 0 0.5rem rgb(3 9 18 / 90%),
+    0 0 1.2rem rgb(243 207 138 / 45%);
+}
+
+.quiet:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+/* Sound on the right, the way back on the left. */
+.corner {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 0.25rem);
+  right: 0.25rem;
+  width: 3rem;
+  height: 3rem;
+  padding: 0.8rem;
+  color: var(--candle);
+  opacity: 0.7;
+}
+
+.corner-left {
+  right: auto;
+  left: 0.25rem;
+}
+
+/* A dark background, because the button can lie on the parchment. */
+.letter .corner {
+  background: radial-gradient(closest-side, rgb(7 11 28 / 70%) 62%, transparent 66%);
+  opacity: 0.85;
+}
+
+.corner svg {
+  display: block;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sound ellipse {
+  fill: currentcolor;
+}
+
+.sound[aria-pressed='true'] .slash {
+  display: none;
+}
+
+.replay {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 1.25rem);
+  translate: -50% 0;
+}

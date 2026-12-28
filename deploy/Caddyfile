@@ -1,0 +1,41 @@
+{
+	admin off
+	auto_https off
+	frankenphp {
+		php_ini display_errors Off
+		php_ini log_errors On
+	}
+}
+
+:8080 {
+	encode zstd gzip
+
+	header {
+		Content-Security-Policy "default-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+		-X-Powered-By
+	}
+
+	# The game. Everything else is the static app.
+	@game path /api/* /ich/*
+	handle @game {
+		root /srv/api/public
+		rewrite /index.php
+		php
+	}
+
+	handle {
+		root /srv/site
+
+		# Vite puts a hash into these names. Everything else is checked for changes on every visit.
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@plain not path /assets/*
+		header @plain Cache-Control no-cache
+
+		file_server
+	}
+}

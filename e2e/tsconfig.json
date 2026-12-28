@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["node"], "resolveJsonModule": true },
+  "include": [".", "../playwright.config.ts", "../vite.config.ts", "../tools/cup/picture.ts"]
+}

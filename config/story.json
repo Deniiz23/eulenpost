@@ -1,0 +1,48 @@
+{
+  "title": "Eine Eule für dich",
+  "appName": "Eulenpost",
+  "scene": {
+    "picture": "Ein Schloss an einem See bei Nacht. Eine Schneeeule bringt einen Brief.",
+    "loading": "Die Nacht zieht auf …",
+    "arrival": "Eine Schneeeule ist mit einem Brief gelandet.",
+    "open": "Tippe auf den Brief",
+    "replay": "Noch einmal fliegen lassen"
+  },
+  "letter": {
+    "greeting": "Hallo du,",
+    "paragraphs": [
+      "hiermit bist du herzlich eingeladen, die kommenden Wochen mit mir in einer Welt voller Magie zu verbringen.",
+      "Dich erwarten sieben Abende, acht Folgen, Butterbier und ein Platz neben mir auf dem Sofa.",
+      "Bring gute Laune mit. Um den Zauberstab kümmere ich mich."
+    ],
+    "signature": "Deine Eule"
+  },
+  "evenings": "Unsere sieben Abende",
+  "unreachable": "Die Eule kommt gerade nicht durch.",
+  "cup": {
+    "name": "Der Hauspokal",
+    "open": "Wer gewinnt den Hauspokal?",
+    "winner": "Der Hauspokal geht an {name}!",
+    "tie": "Der Hauspokal gehört euch beiden!",
+    "missing": "Für den Hauspokal fehlen noch frühere Abende.",
+    "ready": "Alle Abende sind aufgelöst. Der Hauspokal wartet.",
+    "wish": "Im Pokal wartet {names} Wunsch.",
+    "wishes": "Im Pokal warten eure Wünsche.",
+    "total": "Zusammen {points} Punkte in sieben Abenden."
+  },
+  "ceremony": {
+    "soon": "Gleich öffnen sich die Tore …",
+    "evenings": "Sieben Abende …",
+    "finale": "Und nun das Finale …"
+  },
+  "book": {
+    "title": "Das Buch unserer sieben Abende",
+    "sealed": "Sätze und Fotos von {name} bleiben für dich versiegelt, bis der Hauspokal vergeben ist.",
+    "opened": "Der Hauspokal ist vergeben. Alle Siegel sind gebrochen.",
+    "makeWish": "Ein Wunsch für den Pokal",
+    "rules": "Gewinnst du den Hauspokal, erfüllt dir {name} diesen Wunsch. Verlierst du, erfährt ihn niemand.",
+    "theirWish": "{names} Wunsch liegt schon im Pokal.",
+    "wish": "Der Wunsch im Pokal",
+    "wishes": "Zwei Wünsche im Pokal"
+  }
+}

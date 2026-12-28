@@ -1,0 +1,211 @@
+/* The book: sheets of the same parchment. */
+#book > .parchment {
+  grid-area: 1 / 1;
+  transform-origin: left;
+  backface-visibility: hidden;
+}
+
+#book > .is-above {
+  z-index: 1;
+}
+
+#book > .corner {
+  z-index: 2;
+}
+
+.parchment .book-day {
+  margin-top: 0;
+  color: #5d4126;
+}
+
+.photos {
+  display: flex;
+  justify-content: center;
+  gap: 4cqw;
+  margin-top: 2.5cqh;
+}
+
+.photo-place {
+  flex: 0 1 62cqw;
+  min-width: 0;
+  text-align: center;
+}
+
+/* Pasted in by hand, so nothing lies quite straight. */
+.photo {
+  display: block;
+  padding: 0.5rem 0.5rem 0.3rem;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  color: #5d4126;
+  background: #fbf4e2;
+  box-shadow: 0 0.15rem 0.5rem rgb(60 30 5 / 40%);
+  rotate: -1.6deg;
+}
+
+.photo-place + .photo-place .photo {
+  rotate: 1.8deg;
+}
+
+label.photo {
+  cursor: pointer;
+}
+
+.photo:focus-within {
+  outline: 2px solid #7a1119;
+  outline-offset: 3px;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  max-height: 38cqh;
+  margin-bottom: 0.3rem;
+  object-fit: cover;
+}
+
+.photo.is-empty {
+  display: grid;
+  place-items: center;
+  height: 21cqh;
+  color: #7a1119;
+  background: none;
+  border: 1.5px dashed rgb(122 80 30 / 55%);
+  box-shadow: none;
+}
+
+.photo-remove {
+  font-family: 'IM Fell English', Georgia, serif;
+  font-size: 1rem;
+  font-style: italic;
+}
+
+.field {
+  display: block;
+  margin-top: 2.4cqh;
+}
+
+.field > span:first-child {
+  display: block;
+  font-family: 'IM Fell English', Georgia, serif;
+  font-size: 1.0625rem;
+  font-style: italic;
+  color: #7a1119;
+}
+
+.ink-field {
+  display: block;
+  width: 100%;
+  min-height: 2lh;
+  padding: 0;
+  /* Rows of a ledger, so it is clear where to write. */
+  background: repeating-linear-gradient(transparent 0 calc(1lh - 1px), rgb(122 80 30 / 38%) calc(1lh - 1px) 1lh) local;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  resize: none;
+  field-sizing: content;
+}
+
+.ink-field,
+.parchment .ink-text {
+  margin-top: 0;
+  font-family: 'La Belle Aurore', cursive;
+  font-size: max(1.125rem, min(6cqw, 3.2cqh));
+  line-height: 1.5;
+  color: #33200f;
+  overflow-wrap: anywhere;
+}
+
+.ink-field:focus {
+  background-image: repeating-linear-gradient(transparent 0 calc(1lh - 2px), #7a1119 calc(1lh - 2px) 1lh);
+}
+
+.ink-field::placeholder {
+  color: rgb(51 32 15 / 45%);
+}
+
+.field-note {
+  display: block;
+  min-height: 1lh;
+  font-family: 'IM Fell English', Georgia, serif;
+  font-size: 1rem;
+  font-style: italic;
+  color: #5d4126;
+}
+
+.photo-place > .field-note:empty {
+  display: none;
+}
+
+.riddle {
+  margin-top: 1cqh;
+}
+
+.parchment .sealed {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #5d4126;
+}
+
+.sealed img {
+  width: 2.75rem;
+  height: auto;
+  rotate: -9deg;
+  filter: drop-shadow(0 0.1rem 0.15rem rgb(40 16 4 / 50%));
+}
+
+.book-cover {
+  text-align: center;
+}
+
+.parchment .book-title {
+  margin-top: 20cqh;
+  font-size: min(12cqw, 6.6cqh);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.parchment .book-names {
+  font-size: min(8.4cqw, 4.6cqh);
+  color: #7a1119;
+}
+
+.parchment .book-hint,
+.parchment .book-count {
+  margin-top: 6cqh;
+  text-wrap: balance;
+}
+
+.parchment .book-count {
+  margin-top: 2cqh;
+  color: #5d4126;
+}
+
+.is-away {
+  visibility: hidden;
+}
+
+/* Space below the last line. The buttons stay at the bottom of the page. */
+#book .tip-actions {
+  padding-top: 2.5cqh;
+}
+
+.tip-page .accept {
+  visibility: visible;
+}
+
+.tip-page .accept img {
+  width: min(27cqw, 14cqh);
+}
+
+/* The parchment burns in the scene, so nothing may stand in front of it. */
+.has-game {
+  transition: opacity 700ms ease;
+}
+
+#tips.is-accepted ~ .overview {
+  opacity: 0;
+  transition-duration: 400ms;
+}
