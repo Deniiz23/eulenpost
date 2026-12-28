@@ -17,6 +17,7 @@ export default defineConfig({
     // The app on the home screen has the whole screen.
     viewport: { width: 393, height: 852 },
     deviceScaleFactor: 1,
+    locale: 'de-DE',
     baseURL: `http://localhost:${SITE}`,
     trace: 'retain-on-failure',
   },
@@ -24,7 +25,7 @@ export default defineConfig({
     {
       command: `mkdir -p ${data} && php -S localhost:${API} api/public/index.php`,
       env: { DATA_DIR: data, SITE_DIR: `${import.meta.dirname}/dist` },
-      url: `http://localhost:${API}/ich/`,
+      url: `http://localhost:${API}/owl/`,
       // One line for every request.
       stderr: 'ignore',
     },

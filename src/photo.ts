@@ -1,3 +1,5 @@
+import { TEXT } from './text';
+
 /** Pixels of the longer side. Sharp on every phone, and small enough for the server. */
 const LONGEST_SIDE = 1600;
 
@@ -17,7 +19,7 @@ export async function shrinkPhoto(file: Blob): Promise<Blob> {
     if (!copy) throw new Error('The browser returned no picture.');
     return copy;
   } catch (cause) {
-    throw new Error('Dieses Bild lässt sich nicht öffnen.', { cause });
+    throw new Error(TEXT.book.photoUnreadable, { cause });
   } finally {
     URL.revokeObjectURL(image.src);
   }

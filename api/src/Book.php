@@ -64,13 +64,13 @@ final readonly class Book
         $this->store->exclusively(function () use ($player, $number, $kind, $text, $question): void {
             $other = $this->store->texts()[$number][1 - $player] ?? [];
             if ('question' === $kind && isset($other['answer'])) {
-                throw new Refused('Auf diese Frage gibt es schon eine Antwort.');
+                throw new Refused('question-answered');
             }
             if ('answer' === $kind && !isset($other['question'])) {
-                throw new Refused('Diese Frage gibt es nicht mehr.');
+                throw new Refused('question-gone');
             }
             if ('answer' === $kind && $other['question'] !== $question) {
-                throw new Refused('Die Frage hat sich geändert. Schließ das Buch und schlag es neu auf.');
+                throw new Refused('question-changed');
             }
             $this->store->saveText($number, $player, $kind, $text, $this->now);
         });
@@ -81,7 +81,7 @@ final readonly class Book
         $text = self::check($text);
         $this->store->exclusively(function () use ($player, $text): void {
             if ($this->game->winners()) {
-                throw new Refused('Das Spiel ist entschieden, die Wünsche stehen fest.');
+                throw new Refused('wishes-fixed');
             }
             $this->store->saveText(Store::NO_EVENING, $player, 'wish', $text, $this->now);
         });
@@ -92,10 +92,10 @@ final readonly class Book
     {
         $this->game->evening($number);
         if (\strlen($image) > self::LARGEST_PHOTO) {
-            throw new Refused('Dieses Foto ist zu groß.', 413);
+            throw new Refused('photo-large', 413);
         }
         if ('' !== $image && \IMAGETYPE_JPEG !== (@getimagesizefromstring($image)[2] ?? null)) {
-            throw new Refused('Dieses Foto lässt sich nicht einkleben.', 422);
+            throw new Refused('photo-broken', 422);
         }
         $this->store->savePhoto($number, $player, $image, $this->now);
     }
@@ -104,17 +104,17 @@ final readonly class Book
     {
         $isOpen = $who === $player || $this->game->winners();
 
-        return ($isOpen ? $this->store->photo($number, $who) : null) ?? throw new Refused('Hier klebt kein Foto.', 404);
+        return ($isOpen ? $this->store->photo($number, $who) : null) ?? throw new Refused('no-photo', 404);
     }
 
     private static function check(mixed $text): string
     {
         if (!\is_string($text)) {
-            throw new Refused('Hier fehlt der Text.', 422);
+            throw new Refused('text-missing', 422);
         }
         $text = trim($text);
         if (mb_strlen($text) > self::LONGEST_TEXT) {
-            throw new Refused('Das ist zu lang für diese Seite.', 422);
+            throw new Refused('text-long', 422);
         }
 
         return $text;

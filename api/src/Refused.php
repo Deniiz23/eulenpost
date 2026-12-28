@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Eulenpost;
 
-/** The request breaks a rule of the game. The message is shown to the player. */
+/** The request breaks a rule of the game. The page turns the reason into a sentence, see `errors` in `config/en.json`. */
 final class Refused extends \DomainException
 {
-    public function __construct(string $message, public readonly int $status = 409)
+    /** @param array<string, int> $values for the placeholders of the sentence */
+    public function __construct(string $reason, public readonly int $status = 409, public readonly array $values = [])
     {
-        parent::__construct($message);
+        parent::__construct($reason);
     }
 }

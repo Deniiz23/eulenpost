@@ -1,0 +1,430 @@
+{
+  "language": "Deutsch",
+  "locale": "de-DE",
+  "title": "Eine Eule für dich",
+  "numbers": ["null", "eine", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"],
+  "scene": {
+    "picture": "Ein Schloss an einem See bei Nacht. Eine Schneeeule bringt einen Brief.",
+    "loading": "Die Nacht zieht auf …",
+    "start": "Tippe, um zu beginnen",
+    "withSound": "Mit Ton ist es noch schöner",
+    "arrival": "Eine Schneeeule ist mit einem Brief gelandet.",
+    "open": "Tippe auf den Brief",
+    "replay": "Noch einmal fliegen lassen",
+    "sound": "Musik und Klänge",
+    "skip": "Zum Überspringen tippen"
+  },
+  "letter": {
+    "label": "Einladung",
+    "greeting": "Hallo {gast},",
+    "paragraphs": [
+      "hiermit bist du herzlich eingeladen, die kommenden Wochen mit mir in einer Welt voller Magie zu verbringen.",
+      "Dich erwarten {abende}, {folgen}, Butterbier und ein Platz neben mir auf dem Sofa.",
+      "Bring gute Laune mit. Um den Zauberstab kümmere ich mich."
+    ],
+    "signature": "{ich}",
+    "turn": "Zu unseren Abenden",
+    "over": ", vorbei",
+    "always": "Immer gegen {time}",
+    "differs": "Die Uhrzeit verraten dir die Kerzen",
+    "accept": "Ich nehme an",
+    "accepted": "Angenommen."
+  },
+  "unnamed": {
+    "me": "Deine Eule",
+    "guest": "du"
+  },
+  "evening": {
+    "all": "Unsere {evenings}",
+    "evenings": "{count} Abende",
+    "episodes": "{count} Folgen",
+    "name": "Abend {evening}",
+    "time": "{time} Uhr",
+    "one": "Folge {first}",
+    "two": "Folgen {first} und {last}",
+    "more": "Folgen {first} bis {last}",
+    "finale": "{episodes}, das Finale",
+    "seen": "Schon gesehen",
+    "open": "Noch offen",
+    "today": "Heute Abend",
+    "tomorrow": "Morgen Abend",
+    "later": "In {days} Tagen"
+  },
+  "game": {
+    "open": "Tipps abgeben",
+    "waiting": "Meine Tipps ansehen",
+    "sealed": "Tipps auflösen",
+    "solved": "Ergebnis ansehen",
+    "tie": "Insgesamt steht es unentschieden.",
+    "leads": "Insgesamt führt {name}.",
+    "double": "Im Finale zählt jeder Treffer doppelt.",
+    "oneQuestion": "Eine Frage zum Abend, zehn Punkte je Treffer.",
+    "questions": "{count} Fragen zum Abend, zehn Punkte je Treffer.",
+    "theyAreReady": "{name} hat schon getippt.",
+    "secret": "Geheim, bis beide versiegelt haben.",
+    "theyAreMissing": "Versiegelt. Jetzt fehlt noch {name}.",
+    "bothAreReady": "Beide haben versiegelt. Nach der Folge löst ihr zusammen auf.",
+    "isSolved": "Aufgelöst.",
+    "points": "Punkte",
+    "noPoints": "Keine Punkte",
+    "invitation": "Einladung ansehen",
+    "back": "Zurück zu unseren Abenden"
+  },
+  "tips": {
+    "label": "Tipps, {episodes}",
+    "yours": "Deine Tipps",
+    "both": "Eure Tipps",
+    "result": "So ging es aus",
+    "change": "Tipps ändern",
+    "solve": "Jetzt auflösen",
+    "correct": "Auflösung ändern",
+    "solution": "Richtig",
+    "isHit": ", richtig",
+    "by": "Tipp von {names}",
+    "step": "{step} von {count}",
+    "back": "Zurück",
+    "later": "Später",
+    "close": "Schließen",
+    "check": "Alles richtig so?",
+    "checkSolution": "War es so?",
+    "seal": "Versiegeln",
+    "sealSolution": "So war es"
+  },
+  "houses": {
+    "rubies": "Gryffindor",
+    "ambers": "Hufflepuff",
+    "sapphires": "Ravenclaw",
+    "emeralds": "Slytherin"
+  },
+  "cup": {
+    "name": "Der Hauspokal",
+    "open": "Wer gewinnt den Hauspokal?",
+    "winner": "Der Hauspokal geht an {name}!",
+    "tie": "Der Hauspokal gehört euch beiden!",
+    "missing": "Für den Hauspokal fehlen noch frühere Abende.",
+    "ready": "Alle Abende sind aufgelöst. Der Hauspokal wartet.",
+    "wish": "Im Pokal wartet {names} Wunsch.",
+    "wishes": "Im Pokal warten eure Wünsche.",
+    "total": "Zusammen {points} Punkte in {evenings}n."
+  },
+  "ceremony": {
+    "start": "Zur Siegerehrung",
+    "again": "Noch einmal feiern",
+    "soon": "Gleich öffnen sich die Tore …",
+    "evenings": "Abend für Abend …",
+    "finale": "Und nun das Finale …"
+  },
+  "book": {
+    "name": "Unser Buch",
+    "title": "Das Buch unserer {evenings}",
+    "sealed": "Sätze und Fotos von {name} bleiben für dich versiegelt, bis der Hauspokal vergeben ist.",
+    "opened": "Der Hauspokal ist vergeben. Alle Siegel sind gebrochen.",
+    "empty": "Noch sind alle Seiten leer.",
+    "oneWritten": "1 von {count} Abenden ist schon beschrieben.",
+    "written": "{written} von {count} Abenden sind schon beschrieben.",
+    "open": "Aufschlagen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "restart": "Von vorn",
+    "saved": "Steht im Buch.",
+    "delayed": "Die Eule kommt gerade nicht durch. Dein Text ist gespeichert und fliegt später los.",
+    "photoOf": "Foto von {name}",
+    "addPhoto": "Foto einkleben",
+    "otherPhoto": "Anderes Foto",
+    "removePhoto": "Foto ablösen",
+    "gluing": "Der Leim trocknet …",
+    "glued": "Klebt fest.",
+    "removed": "Abgelöst.",
+    "photoFailed": "Das Foto für Abend {evening} klebt noch nicht. {reason}",
+    "photoUnreadable": "Dieses Bild lässt sich nicht öffnen.",
+    "sentence": "Dein Satz zu diesem Abend",
+    "sentenceHint": "Was bleibt von heute?",
+    "theirSentence": "{names} Satz",
+    "theyWrote": "{name} hat hier schon etwas hinterlassen.",
+    "asks": "{name} fragt dich",
+    "asksSomething": "{name} fragt dich etwas",
+    "answer": "Deine Antwort",
+    "answerHint": "Ganz ehrlich …",
+    "question": "Deine Geheimfrage an {name}",
+    "questionHint": "Hast du eigentlich …",
+    "answers": "{name} antwortet",
+    "makeWish": "Ein Wunsch für den Pokal",
+    "rules": "Gewinnst du den Hauspokal, erfüllt dir {name} diesen Wunsch. Verlierst du, erfährt ihn niemand.",
+    "yourWish": "Dein Wunsch",
+    "wishHint": "Ich wünsche mir …",
+    "theirWish": "{names} Wunsch liegt schon im Pokal.",
+    "wish": "Der Wunsch im Pokal",
+    "wishes": "Zwei Wünsche im Pokal",
+    "wishOf": "{names} Wunsch",
+    "noWish": "Der Zettel ist leer. Dann darf der Wunsch jetzt laut gesagt werden.",
+    "bothGrant": "Ihr habt beide gewonnen, also erfüllt ihr euch die Wünsche gegenseitig.",
+    "theyGrant": "{name} erfüllt ihn dir.",
+    "youGrant": "Den erfüllst du, {name}.",
+    "keptSecret": "Dein eigener Wunsch bleibt dein Geheimnis."
+  },
+  "credit": {
+    "owl": "Eule nach",
+    "name": "„Snowy Owl“ von Lilly!",
+    "changed": "verändert"
+  },
+  "setup": {
+    "title": "Eulenpost einrichten",
+    "heading": "Deine Einladung",
+    "lead": "Trag zwei Namen ein und wähle für beide ein Haus. Brief, Termine und Fragen sind schon ausgefüllt, ändern kannst du alles.",
+    "languages": "Sprache der Einladung",
+    "demo": "Erst die Demo ansehen",
+    "you": "Du",
+    "guest": "Dein Gast",
+    "name": "Name",
+    "youSwap": "Du spielst jetzt für {house}.",
+    "guestSwaps": "Dein Gast spielt jetzt für {house}.",
+    "letter": "Der Brief",
+    "letterHint": "Aus {ich} und {gast} werden eure Namen, aus {abende} und {folgen} die Zahlen von weiter unten. Jede Zeile wird ein Absatz.",
+    "preview": "So sieht der Brief aus",
+    "greeting": "Anrede",
+    "text": "Text",
+    "signature": "Unterschrift",
+    "evenings": "Eure Abende",
+    "eveningsHint": "Vorgeschlagen sind die Abende, an denen die Folgen erscheinen. Verschiebst du einen Abend hinter den nächsten, rücken die späteren nach. Der letzte ist das Finale und zählt doppelt. In Fragen und Antworten stehen {ich} und {gast} wieder für eure Namen.",
+    "count": "Wie viele Abende?",
+    "countFixed": "Ihr habt schon angefangen, deshalb steht die Zahl der Abende fest.",
+    "past": "Der erste Abend ist schon vorbei und im Brief durchgestrichen.",
+    "restart": "Ab {day} neu planen",
+    "finale": "Finale",
+    "noDate": "Noch ohne Termin",
+    "start": "Beginn",
+    "episodes": "Folgen",
+    "question": "Frage {number}",
+    "answers": "Antworten, eine pro Zeile",
+    "removeQuestion": "Frage entfernen",
+    "removeNumber": "Frage {number} entfernen",
+    "addQuestion": "Frage hinzufügen",
+    "questionsFixed": "Hier hat schon jemand getippt, deshalb stehen die Fragen fest.",
+    "create": "Spiel anlegen",
+    "save": "Änderungen speichern",
+    "links": "Eure persönlichen Links",
+    "linksHint": "Öffne jeden Link nur auf dem Gerät der Person, der er gehört. Auf dem iPhone wird daraus über „Teilen“ und „Zum Home-Bildschirm“ eine App.",
+    "onlyHere": "So gelten die Links nur auf diesem Rechner. Ersetze für die Handys {host} durch die Adresse, unter der sie ihn erreichen."
+  },
+  "errors": {
+    "unreachable": "Die Eule kommt gerade nicht durch. Versuch es gleich noch einmal.",
+    "broken": "Da ist etwas schiefgegangen. Versuch es gleich noch einmal.",
+    "wrong-type": "Das passt hier nicht.",
+    "not-found": "Nicht gefunden.",
+    "stranger": "Öffne zuerst deinen persönlichen Link.",
+    "other-player": "Hier ist gerade jemand anderes angemeldet. Öffne deinen persönlichen Link neu.",
+    "tips-sealed": "Die Tipps für diesen Abend sind schon versiegelt.",
+    "tips-missing": "Erst müssen beide getippt haben.",
+    "no-evening": "Diesen Abend gibt es nicht.",
+    "other-answers": "Diese Antworten gehören nicht zu diesem Abend.",
+    "answer-missing": "Bitte beantworte jede Frage.",
+    "question-answered": "Auf diese Frage gibt es schon eine Antwort.",
+    "question-gone": "Diese Frage gibt es nicht mehr.",
+    "question-changed": "Die Frage hat sich geändert. Schließ das Buch und schlag es neu auf.",
+    "wishes-fixed": "Das Spiel ist entschieden, die Wünsche stehen fest.",
+    "photo-large": "Dieses Foto ist zu groß.",
+    "photo-broken": "Dieses Foto lässt sich nicht einkleben.",
+    "no-photo": "Hier klebt kein Foto.",
+    "text-missing": "Hier fehlt der Text.",
+    "text-long": "Das ist zu lang für diese Seite.",
+    "setup-done": "Das Spiel ist schon eingerichtet. Ändern kann es nur, wer es angelegt hat.",
+    "setup-language": "Diese Sprache gibt es nicht.",
+    "setup-count-fixed": "Ihr habt schon angefangen, die Zahl der Abende steht fest.",
+    "setup-questions-fixed": "Für Abend {evening} gibt es schon Tipps, seine Fragen stehen fest.",
+    "setup-house": "Dieses Haus gibt es nicht.",
+    "setup-same-house": "Wählt zwei verschiedene Häuser.",
+    "setup-name": "Jeder Name braucht 1 bis {most} Zeichen.",
+    "setup-greeting": "Die Anrede braucht 1 bis {most} Zeichen.",
+    "setup-text": "Der Text im Brief braucht 1 bis {most} Zeichen.",
+    "setup-signature": "Die Unterschrift braucht 1 bis {most} Zeichen.",
+    "setup-evenings": "Es müssen {fewest} bis {most} Abende sein.",
+    "setup-start": "Abend {evening} braucht Tag und Uhrzeit.",
+    "setup-order": "Abend {evening} muss nach dem Abend davor liegen.",
+    "setup-episodes": "Abend {evening} braucht 1 bis 4 Folgen.",
+    "setup-questions": "Abend {evening} braucht {fewest} bis {most} Fragen.",
+    "setup-question": "Abend {evening}, Frage {number}: Die Frage braucht 1 bis {most} Zeichen.",
+    "setup-broken-question": "Abend {evening}, Frage {number} passt nicht.",
+    "setup-answers": "Abend {evening}, Frage {number} braucht {fewest} bis {most} Antworten.",
+    "setup-answer": "Abend {evening}, Frage {number}: Jede Antwort braucht 1 bis {most} Zeichen.",
+    "setup-same-answer": "Abend {evening}, Frage {number} hat zweimal dieselbe Antwort."
+  },
+  "demo": {
+    "title": "Eulenpost, die Demo",
+    "app": "Die App mit einem Beispielspiel",
+    "scenes": "Szenen der Demo",
+    "invitation": "Einladung",
+    "candles": "Kerzen",
+    "tips": "Tippspiel",
+    "book": "Buch",
+    "finale": "Finale",
+    "evenings": [
+      {
+        "sentences": ["Du hast beim ersten Zauber meine Hand zerquetscht.", "Nach zehn Minuten war das Popcorn leer."],
+        "question": null,
+        "answer": null
+      },
+      {
+        "sentences": [null, null],
+        "question": "In welches Haus hätte der Hut dich gesteckt, als du elf warst?",
+        "answer": "Slytherin. Aber nur wegen der Schals."
+      },
+      {
+        "sentences": ["Regen draußen, Tee drinnen, und du hast an der falschen Stelle gelacht.", null],
+        "question": null,
+        "answer": null
+      },
+      {
+        "sentences": [null, null],
+        "question": "Welchen Zauber würdest du als Erstes an mir ausprobieren?",
+        "answer": "Einen, der die Kekse holt."
+      },
+      {
+        "sentences": [null, "Heute war ich vor dir auf dem Sofa."],
+        "question": null,
+        "answer": null
+      },
+      {
+        "sentences": [null, null],
+        "question": null,
+        "answer": null
+      },
+      {
+        "sentences": [null, null],
+        "question": null,
+        "answer": null
+      }
+    ],
+    "wishes": ["Ein ganzer Sonntag im Bett, und du machst die Pfannkuchen.", "Ein Wochenende am Meer, nur wir zwei."],
+    "reply": "Das verrate ich dir heute Abend auf dem Sofa."
+  },
+  "questions": {
+    "first-line": {
+      "text": "Wer spricht den allerersten Satz der Serie?",
+      "options": ["Harry", "Dumbledore", "Jemand von den Dursleys", "Jemand anderes"]
+    },
+    "first-spell": {
+      "text": "Wann sehen wir den ersten Zauber?",
+      "options": ["In den ersten zehn Minuten", "Später", "Heute gar nicht"]
+    },
+    "snowy-owl": {
+      "text": "Sehen wir schon eine Schneeeule?",
+      "options": ["Ja, gleich am Anfang", "Ja, später", "Nein"]
+    },
+    "book-was-different": {
+      "text": "Wer von uns beschwert sich zuerst, dass es im Buch anders war?",
+      "options": ["{ich}", "{gast}", "Niemand"]
+    },
+    "opening-place": {
+      "text": "Wo spielt die erste Szene?",
+      "options": ["Drinnen", "Draußen bei Tag", "Draußen bei Nacht"]
+    },
+    "meal": {
+      "text": "Wird in der Großen Halle gegessen?",
+      "options": ["Ja", "Nein"]
+    },
+    "last-word": {
+      "text": "Wer hat das letzte Wort der Folge?",
+      "options": ["Harry", "Ron oder Hermine", "Jemand aus dem Kollegium", "Jemand anderes"]
+    },
+    "first-laugh": {
+      "text": "Wer von uns lacht zuerst laut?",
+      "options": ["{ich}", "{gast}", "Niemand"]
+    },
+    "weather": {
+      "text": "Welches Wetter sehen wir zuerst?",
+      "options": ["Sonne", "Regen oder Nebel", "Schnee", "Wir sehen keinen Himmel"]
+    },
+    "house-points": {
+      "text": "Bekommt jemand Hauspunkte abgezogen?",
+      "options": ["Ja", "Nein"]
+    },
+    "broken": {
+      "text": "Geht etwas zu Bruch?",
+      "options": ["Ja, mit Absicht", "Ja, aus Versehen", "Nein"]
+    },
+    "first-snack": {
+      "text": "Wer von uns greift zuerst zu den Süßigkeiten?",
+      "options": ["{ich}", "{gast}", "Niemand"]
+    },
+    "title-music": {
+      "text": "Wie lange dauert es bis zum Vorspann?",
+      "options": ["Er kommt sofort", "Bis zu fünf Minuten", "Länger als fünf Minuten"]
+    },
+    "library": {
+      "text": "Sehen wir die Bibliothek?",
+      "options": ["Ja", "Nein"]
+    },
+    "apology": {
+      "text": "Wer entschuldigt sich zuerst?",
+      "options": ["Harry", "Ron", "Hermine", "Jemand anderes oder niemand"]
+    },
+    "phone": {
+      "text": "Wer von uns schaut zuerst aufs Handy?",
+      "options": ["{ich}", "{gast}", "Niemand"]
+    },
+    "opening-mood": {
+      "text": "Wie beginnt die Folge?",
+      "options": ["Lustig", "Gruselig", "Ruhig", "Mitten in der Aufregung"]
+    },
+    "letter": {
+      "text": "Bringt eine Eule Post?",
+      "options": ["Ja", "Nein"]
+    },
+    "hug": {
+      "text": "Umarmen sich zwei Figuren?",
+      "options": ["Ja", "Nein"]
+    },
+    "blanket": {
+      "text": "Wer von uns will zuerst mehr Decke?",
+      "options": ["{ich}", "{gast}", "Niemand"]
+    },
+    "secret": {
+      "text": "Verrät jemand ein Geheimnis?",
+      "options": ["Ja, freiwillig", "Ja, aus Versehen", "Nein"]
+    },
+    "portrait": {
+      "text": "Spricht ein Gemälde?",
+      "options": ["Ja", "Nein"]
+    },
+    "cliffhanger": {
+      "text": "Wie endet die Folge?",
+      "options": ["Mit einem offenen Ende", "Mit einem ruhigen Moment", "Mit einem Lachen"]
+    },
+    "pause": {
+      "text": "Wer von uns drückt zuerst auf Pause?",
+      "options": ["{ich}", "{gast}", "Niemand"]
+    },
+    "staircase": {
+      "text": "Bewegt sich eine Treppe?",
+      "options": ["Ja", "Nein"]
+    },
+    "first-animal": {
+      "text": "Welches Tier sehen wir zuerst?",
+      "options": ["Eine Eule", "Eine Katze", "Eine Ratte oder Kröte", "Ein anderes Tier"]
+    },
+    "whisper": {
+      "text": "Flüstert jemand im Dunkeln?",
+      "options": ["Ja", "Nein"]
+    },
+    "question": {
+      "text": "Wer von uns fragt zuerst: „Wer war das noch mal?“",
+      "options": ["{ich}", "{gast}", "Niemand"]
+    },
+    "opening-person": {
+      "text": "Wen sehen wir im Finale zuerst?",
+      "options": ["Harry", "Ron oder Hermine", "Jemand aus dem Kollegium", "Jemand anderes"]
+    },
+    "crowd": {
+      "text": "Jubelt die ganze Große Halle?",
+      "options": ["Ja", "Nein"]
+    },
+    "last-image": {
+      "text": "Was zeigt das letzte Bild der Staffel?",
+      "options": ["Hogwarts", "Harry", "Etwas ganz anderes"]
+    },
+    "tears": {
+      "text": "Wer von uns hat zuerst Tränen in den Augen?",
+      "options": ["{ich}", "{gast}", "Niemand"]
+    }
+  }
+}

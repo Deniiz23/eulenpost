@@ -5,6 +5,7 @@ import type { House } from './houses';
 import { DAY, move, type Plan, propose, WEEK } from './plan';
 import { query } from './query';
 import { DEMO, storage } from './storage';
+import { TEXT } from './text';
 
 /** Whoever watches the demo is the guest. The host is made up, and always tips first. */
 const [HOST, ME] = [0, 1];
@@ -23,13 +24,13 @@ interface Scene {
 }
 
 const SCENES: Record<string, Scene> = {
-  einladung: { solved: 0, notice: 4, accepted: false },
-  kerzen: { solved: 3 },
-  tippspiel: { solved: 3, opens: '#tips-open' },
-  buch: { solved: 3, opens: '#book-open' },
+  invitation: { solved: 0, notice: 4, accepted: false },
+  candles: { solved: 3 },
+  tips: { solved: 3, opens: '#tips-open' },
+  book: { solved: 3, opens: '#book-open' },
   finale: { solved: Infinity, sealed: true, opens: '#tips-open' },
 };
-const sceneOf = (name: string | null) => SCENES[name ?? ''] ?? SCENES.einladung!;
+const sceneOf = (name: string | null) => SCENES[name ?? ''] ?? SCENES.invitation!;
 
 type Pair<Entry> = (Entry | null)[];
 /** Everything the server keeps in its database. Pairs hold one entry per player. */
@@ -42,15 +43,16 @@ interface Saved {
 
 export function begin(name: string | null, now: Date): Saved {
   const { notice = 0, accepted = true, sealed = false, ...scene } = sceneOf(name);
-  const { letter, evenings } = propose(now);
+  const { evenings, ...rest } = propose(now);
   const solved = Math.min(scene.solved, evenings.length - 1);
   const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 11);
   const planned = evenings.map((evening, i) => ({ ...evening, start: move(today + evening.start.slice(11), (i - solved) * WEEK + notice * DAY) }));
   return {
     accepted,
-    plan: { letter, evenings: planned },
+    plan: { ...rest, evenings: planned },
     evenings: planned.map(({ questions }, i) => {
-      const { hits, sentences = [null, null], photo = null, question = null, answer: reply = null } = demo.evenings[i % demo.evenings.length]!;
+      const hits = demo.hits[i % demo.hits.length]!;
+      const { sentences, question, answer: reply } = TEXT.demo.evenings[i % TEXT.demo.evenings.length]!;
       const [isOver, isKnown] = [i < solved, i <= solved];
       const choose = (isHit: (question: number) => boolean) =>
         Object.fromEntries(questions.map(({ id, options }, j) => [id, options[(i + j + (isHit(j) ? 0 : 1)) % options.length]!]));
@@ -59,12 +61,12 @@ export function begin(name: string | null, now: Date): Saved {
         tips: [choose((j) => j < hits[HOST]!), isOver || (isKnown && sealed) ? choose((j) => j >= questions.length - hits[ME]!) : null],
         solution: isOver ? choose(() => true) : null,
         sentences: isOver ? [...sentences] : [null, null],
-        photos: [isOver ? photo : null, null],
+        photos: [isOver && i + 1 === demo.photo.evening ? demo.photo.src : null, null],
         questions: [isKnown ? question : null, null],
         answers: [null, isOver ? reply : null],
       };
     }),
-    wishes: [demo.wishes[HOST]!, sealed ? demo.wishes[ME]! : null],
+    wishes: [TEXT.demo.wishes[HOST]!, sealed ? TEXT.demo.wishes[ME]! : null],
   };
 }
 
@@ -123,7 +125,7 @@ export async function enter(saved: Saved, path: string, body: unknown) {
   if (kind === 'photo') page.photos[ME] = (body as Blob).size ? await readPhoto(body as Blob) : null;
   if (kind === 'question') {
     page.questions[ME] = text();
-    page.answers[HOST] = text() && demo.reply;
+    page.answers[HOST] = text() && TEXT.demo.reply;
   }
 }
 

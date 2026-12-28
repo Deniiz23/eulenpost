@@ -1,7 +1,7 @@
 import { element } from './element';
 import { daysUntil, type Evening, EVENINGS, formatCountdown, formatEpisodes, formatLongDay, formatNumericDay, formatTime, nextEvening, totals } from './evenings';
 import { query } from './query';
-import { fill, STORY } from './story';
+import { fill, TEXT } from './text';
 
 /** What the overview needs from the game, if there is one. */
 interface Game {
@@ -36,8 +36,8 @@ export function createOverview(game: () => Game | undefined) {
     // Nobody knows when the two really watch, so a tipped evening waits until it is solved.
     const waits = game()?.pending().includes(index) && daysUntil(evening, new Date()) < 0;
     const seen = game()?.solved().includes(index);
-    say(countdown, seen ? 'Schon gesehen' : waits ? 'Noch offen' : formatCountdown(evening, new Date()));
-    say(episodes, index === EVENINGS.length - 1 ? `${formatEpisodes(evening)}, das Finale` : formatEpisodes(evening));
+    say(countdown, seen ? TEXT.evening.seen : waits ? TEXT.evening.open : formatCountdown(evening, new Date()));
+    say(episodes, index === EVENINGS.length - 1 ? fill(TEXT.evening.finale, { episodes: formatEpisodes(evening) }) : formatEpisodes(evening));
     say(day, `${formatLongDay(evening)}, ${formatTime(evening)}`.replaceAll(' ', '\xa0').replaceAll(',\xa0', ', '));
     buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
     game()?.select(index);
@@ -56,7 +56,7 @@ export function createOverview(game: () => Game | undefined) {
   const arrange = () => {
     buttons = EVENINGS.map(createCandle);
     const candles = query('#candles');
-    candles.setAttribute('aria-label', fill(STORY.evenings, totals()));
+    candles.setAttribute('aria-label', fill(TEXT.evening.all, totals()));
     candles.replaceChildren(...buttons.map((button) => element('li', '', button)));
     selected = undefined;
   };

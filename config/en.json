@@ -1,0 +1,430 @@
+{
+  "language": "English",
+  "locale": "en-GB",
+  "title": "An owl for you",
+  "numbers": ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"],
+  "scene": {
+    "picture": "A castle by a lake at night. A snowy owl brings a letter.",
+    "loading": "Night is falling…",
+    "start": "Tap to begin",
+    "withSound": "Even better with sound",
+    "arrival": "A snowy owl has landed with a letter.",
+    "open": "Tap the letter",
+    "replay": "Watch it fly again",
+    "sound": "Music and sounds",
+    "skip": "Tap to skip"
+  },
+  "letter": {
+    "label": "Invitation",
+    "greeting": "Dear {guest},",
+    "paragraphs": [
+      "You are cordially invited to spend the coming weeks with me in a world full of magic.",
+      "What awaits you: {evenings}, {episodes}, Butterbeer and a seat next to me on the sofa.",
+      "Just bring yourself. I will see to the wand."
+    ],
+    "signature": "{me}",
+    "turn": "See our evenings",
+    "over": ", over",
+    "always": "Always around {time}",
+    "differs": "The candles will tell you the time",
+    "accept": "I accept",
+    "accepted": "Accepted."
+  },
+  "unnamed": {
+    "me": "Your owl",
+    "guest": "friend"
+  },
+  "evening": {
+    "all": "Our {evenings}",
+    "evenings": "{count} evenings",
+    "episodes": "{count} episodes",
+    "name": "Evening {evening}",
+    "time": "{time}",
+    "one": "Episode {first}",
+    "two": "Episodes {first} and {last}",
+    "more": "Episodes {first} to {last}",
+    "finale": "{episodes}, the finale",
+    "seen": "Already watched",
+    "open": "Still open",
+    "today": "Tonight",
+    "tomorrow": "Tomorrow night",
+    "later": "In {days} days"
+  },
+  "game": {
+    "open": "Make your guesses",
+    "waiting": "See my guesses",
+    "sealed": "Enter the answers",
+    "solved": "See the result",
+    "tie": "Overall it is a tie.",
+    "leads": "{name} is in the lead.",
+    "double": "In the finale every correct guess counts twice.",
+    "oneQuestion": "One question for the evening, ten points for a correct guess.",
+    "questions": "{count} questions for the evening, ten points for each correct guess.",
+    "theyAreReady": "{name} has already guessed.",
+    "secret": "Secret until you have both sealed your guesses.",
+    "theyAreMissing": "Sealed. Now it is up to {name}.",
+    "bothAreReady": "You have both sealed your guesses. After the episode, enter the answers together.",
+    "isSolved": "Solved.",
+    "points": "points",
+    "noPoints": "No points",
+    "invitation": "See the invitation",
+    "back": "Back to our evenings"
+  },
+  "tips": {
+    "label": "Guesses, {episodes}",
+    "yours": "Your guesses",
+    "both": "Both your guesses",
+    "result": "How it turned out",
+    "change": "Change guesses",
+    "solve": "Enter the answers",
+    "correct": "Correct the answers",
+    "solution": "Answer",
+    "isHit": ", correct",
+    "by": "Guessed by {names}",
+    "step": "{step} of {count}",
+    "back": "Back",
+    "later": "Later",
+    "close": "Close",
+    "check": "All as it should be?",
+    "checkSolution": "Is this how it went?",
+    "seal": "Seal it",
+    "sealSolution": "That’s how it went"
+  },
+  "houses": {
+    "rubies": "Gryffindor",
+    "ambers": "Hufflepuff",
+    "sapphires": "Ravenclaw",
+    "emeralds": "Slytherin"
+  },
+  "cup": {
+    "name": "The House Cup",
+    "open": "Who wins the House Cup?",
+    "winner": "The House Cup goes to {name}!",
+    "tie": "The House Cup belongs to you both!",
+    "missing": "Some earlier evenings are still missing for the House Cup.",
+    "ready": "Every evening is solved. The House Cup is waiting.",
+    "wish": "{names} wish is waiting in the cup.",
+    "wishes": "Your wishes are waiting in the cup.",
+    "total": "{points} points together in {evenings}."
+  },
+  "ceremony": {
+    "start": "To the award ceremony",
+    "again": "Celebrate again",
+    "soon": "The gates are about to open…",
+    "evenings": "Evening by evening…",
+    "finale": "And now the finale…"
+  },
+  "book": {
+    "name": "Our book",
+    "title": "The book of our {evenings}",
+    "sealed": "Sentences and photos by {name} stay sealed for you until the House Cup is awarded.",
+    "opened": "The House Cup has been awarded. All seals are broken.",
+    "empty": "All pages are still blank.",
+    "oneWritten": "1 of {count} evenings has been written about.",
+    "written": "{written} of {count} evenings have been written about.",
+    "open": "Open it",
+    "back": "Back",
+    "next": "Next",
+    "restart": "Start over",
+    "saved": "It’s in the book.",
+    "delayed": "The owl can’t get through right now. Your text is saved and will fly later.",
+    "photoOf": "Photo by {name}",
+    "addPhoto": "Paste in a photo",
+    "otherPhoto": "Another photo",
+    "removePhoto": "Remove the photo",
+    "gluing": "The glue is drying…",
+    "glued": "It sticks.",
+    "removed": "Removed.",
+    "photoFailed": "The photo for evening {evening} doesn’t stick yet. {reason}",
+    "photoUnreadable": "This picture can’t be opened.",
+    "sentence": "Your sentence about this evening",
+    "sentenceHint": "What will you remember?",
+    "theirSentence": "{names} sentence",
+    "theyWrote": "{name} has already left something here.",
+    "asks": "{name} asks you",
+    "asksSomething": "{name} has a question for you",
+    "answer": "Your answer",
+    "answerHint": "To be honest…",
+    "question": "Your secret question for {name}",
+    "questionHint": "Have you ever…",
+    "answers": "{name} answers",
+    "makeWish": "A wish for the cup",
+    "rules": "If you win the House Cup, {name} grants you this wish. If you lose, nobody will ever know.",
+    "yourWish": "Your wish",
+    "wishHint": "I wish for…",
+    "theirWish": "{names} wish is already in the cup.",
+    "wish": "The wish in the cup",
+    "wishes": "Two wishes in the cup",
+    "wishOf": "{names} wish",
+    "noWish": "The note is blank. So the wish may now be said out loud.",
+    "bothGrant": "You have both won, so you grant each other your wishes.",
+    "theyGrant": "{name} grants it to you.",
+    "youGrant": "It is yours to grant, {name}.",
+    "keptSecret": "Your own wish remains your secret."
+  },
+  "credit": {
+    "owl": "Owl based on",
+    "name": "“Snowy Owl” by Lilly!",
+    "changed": "modified"
+  },
+  "setup": {
+    "title": "Set up Eulenpost",
+    "heading": "Your invitation",
+    "lead": "Enter two names and choose a house for each. The letter, dates and questions are already filled in, and you can change all of them.",
+    "languages": "Language of the invitation",
+    "demo": "See the demo first",
+    "you": "You",
+    "guest": "Your guest",
+    "name": "Name",
+    "youSwap": "You now play for {house}.",
+    "guestSwaps": "Your guest now plays for {house}.",
+    "letter": "The letter",
+    "letterHint": "{me} and {guest} become your names, {evenings} and {episodes} the numbers from further down. Every line becomes a paragraph.",
+    "preview": "What the letter looks like",
+    "greeting": "Greeting",
+    "text": "Text",
+    "signature": "Signature",
+    "evenings": "Your evenings",
+    "eveningsHint": "The suggested evenings are the days on which the episodes come out. If you move an evening past the next one, the later ones move along. The last one is the finale and counts twice. In questions and answers, {me} and {guest} stand for your names again.",
+    "count": "How many evenings?",
+    "countFixed": "You have already started, so the number of evenings is fixed.",
+    "past": "The first evening is already over and crossed out in the letter.",
+    "restart": "Start again on {day}",
+    "finale": "Finale",
+    "noDate": "No date yet",
+    "start": "Start",
+    "episodes": "Episodes",
+    "question": "Question {number}",
+    "answers": "Answers, one per line",
+    "removeQuestion": "Remove question",
+    "removeNumber": "Remove question {number}",
+    "addQuestion": "Add a question",
+    "questionsFixed": "Somebody has already guessed here, so the questions are fixed.",
+    "create": "Create the game",
+    "save": "Save changes",
+    "links": "Your personal links",
+    "linksHint": "Open each link only on the device of the person it belongs to. On an iPhone, “Share” and “Add to Home Screen” turn it into an app.",
+    "onlyHere": "Like this, the links only work on this computer. For your phones, replace {host} with the address at which they can reach it."
+  },
+  "errors": {
+    "unreachable": "The owl can’t get through right now. Please try again in a moment.",
+    "broken": "Something went wrong. Please try again in a moment.",
+    "wrong-type": "That doesn’t fit here.",
+    "not-found": "Not found.",
+    "stranger": "Open your personal link first.",
+    "other-player": "Somebody else is signed in here right now. Open your personal link again.",
+    "tips-sealed": "The guesses for this evening are already sealed.",
+    "tips-missing": "You both have to guess first.",
+    "no-evening": "This evening doesn’t exist.",
+    "other-answers": "These answers do not belong to this evening.",
+    "answer-missing": "Please answer every question.",
+    "question-answered": "This question already has an answer.",
+    "question-gone": "This question is gone.",
+    "question-changed": "The question has changed. Close the book and open it again.",
+    "wishes-fixed": "The game is decided, so the wishes are fixed.",
+    "photo-large": "This photo is too large.",
+    "photo-broken": "This photo can’t be pasted in.",
+    "no-photo": "There is no photo here.",
+    "text-missing": "The text is missing.",
+    "text-long": "This is too long for the page.",
+    "setup-done": "The game is already set up. Only the person who created it can change it.",
+    "setup-language": "This language doesn’t exist.",
+    "setup-count-fixed": "You have already started, so the number of evenings is fixed.",
+    "setup-questions-fixed": "There are already guesses for evening {evening}, so its questions are fixed.",
+    "setup-house": "This house doesn’t exist.",
+    "setup-same-house": "Choose two different houses.",
+    "setup-name": "Each name needs 1 to {most} characters.",
+    "setup-greeting": "The greeting needs 1 to {most} characters.",
+    "setup-text": "The text of the letter needs 1 to {most} characters.",
+    "setup-signature": "The signature needs 1 to {most} characters.",
+    "setup-evenings": "There have to be {fewest} to {most} evenings.",
+    "setup-start": "Evening {evening} needs a day and a time.",
+    "setup-order": "Evening {evening} has to come after the one before.",
+    "setup-episodes": "Evening {evening} needs 1 to 4 episodes.",
+    "setup-questions": "Evening {evening} needs {fewest} to {most} questions.",
+    "setup-question": "Evening {evening}, question {number}: the question needs 1 to {most} characters.",
+    "setup-broken-question": "Evening {evening}, question {number} doesn’t fit.",
+    "setup-answers": "Evening {evening}, question {number} needs {fewest} to {most} answers.",
+    "setup-answer": "Evening {evening}, question {number}: each answer needs 1 to {most} characters.",
+    "setup-same-answer": "Evening {evening}, question {number} has the same answer twice."
+  },
+  "demo": {
+    "title": "Eulenpost, the demo",
+    "app": "The app with a made-up game",
+    "scenes": "Scenes of the demo",
+    "invitation": "Invitation",
+    "candles": "Candles",
+    "tips": "Guesses",
+    "book": "Book",
+    "finale": "Finale",
+    "evenings": [
+      {
+        "sentences": ["You crushed my hand when the first spell was cast.", "The popcorn was gone after ten minutes."],
+        "question": null,
+        "answer": null
+      },
+      {
+        "sentences": [null, null],
+        "question": "Which house would the hat have put you in when you were eleven?",
+        "answer": "Slytherin. But only for the scarves."
+      },
+      {
+        "sentences": ["Rain outside, tea inside, and you laughed at the wrong moment.", null],
+        "question": null,
+        "answer": null
+      },
+      {
+        "sentences": [null, null],
+        "question": "Which spell would you try on me first?",
+        "answer": "One that fetches the biscuits."
+      },
+      {
+        "sentences": [null, "Today I made it to the sofa before you."],
+        "question": null,
+        "answer": null
+      },
+      {
+        "sentences": [null, null],
+        "question": null,
+        "answer": null
+      },
+      {
+        "sentences": [null, null],
+        "question": null,
+        "answer": null
+      }
+    ],
+    "wishes": ["A whole Sunday in bed, and you make the pancakes.", "A weekend by the sea, just the two of us."],
+    "reply": "I’ll tell you tonight on the sofa."
+  },
+  "questions": {
+    "first-line": {
+      "text": "Who speaks the very first line of the series?",
+      "options": ["Harry", "Dumbledore", "One of the Dursleys", "Someone else"]
+    },
+    "first-spell": {
+      "text": "When do we see the first spell?",
+      "options": ["In the first ten minutes", "Later", "Not today"]
+    },
+    "snowy-owl": {
+      "text": "Do we already see a snowy owl?",
+      "options": ["Yes, right at the start", "Yes, later", "No"]
+    },
+    "book-was-different": {
+      "text": "Which of us is the first to complain that the book was different?",
+      "options": ["{me}", "{guest}", "Neither"]
+    },
+    "opening-place": {
+      "text": "Where is the first scene set?",
+      "options": ["Indoors", "Outside by day", "Outside at night"]
+    },
+    "meal": {
+      "text": "Does anyone eat in the Great Hall?",
+      "options": ["Yes", "No"]
+    },
+    "last-word": {
+      "text": "Who has the last word of the episode?",
+      "options": ["Harry", "Ron or Hermione", "A member of staff", "Someone else"]
+    },
+    "first-laugh": {
+      "text": "Which of us is the first to laugh out loud?",
+      "options": ["{me}", "{guest}", "Neither"]
+    },
+    "weather": {
+      "text": "What weather do we see first?",
+      "options": ["Sun", "Rain or fog", "Snow", "We see no sky"]
+    },
+    "house-points": {
+      "text": "Does anyone lose house points?",
+      "options": ["Yes", "No"]
+    },
+    "broken": {
+      "text": "Does anything get broken?",
+      "options": ["Yes, on purpose", "Yes, by accident", "No"]
+    },
+    "first-snack": {
+      "text": "Which of us is the first to reach for the sweets?",
+      "options": ["{me}", "{guest}", "Neither"]
+    },
+    "title-music": {
+      "text": "How long until the opening titles?",
+      "options": ["They come at once", "Up to five minutes", "More than five minutes"]
+    },
+    "library": {
+      "text": "Do we see the library?",
+      "options": ["Yes", "No"]
+    },
+    "apology": {
+      "text": "Who is the first to apologise?",
+      "options": ["Harry", "Ron", "Hermione", "Someone else or nobody"]
+    },
+    "phone": {
+      "text": "Which of us is the first to look at their phone?",
+      "options": ["{me}", "{guest}", "Neither"]
+    },
+    "opening-mood": {
+      "text": "How does the episode begin?",
+      "options": ["Funny", "Scary", "Quiet", "In the thick of it"]
+    },
+    "letter": {
+      "text": "Does an owl bring post?",
+      "options": ["Yes", "No"]
+    },
+    "hug": {
+      "text": "Do two characters hug?",
+      "options": ["Yes", "No"]
+    },
+    "blanket": {
+      "text": "Which of us is the first to want more blanket?",
+      "options": ["{me}", "{guest}", "Neither"]
+    },
+    "secret": {
+      "text": "Does anyone give away a secret?",
+      "options": ["Yes, willingly", "Yes, by accident", "No"]
+    },
+    "portrait": {
+      "text": "Does a portrait speak?",
+      "options": ["Yes", "No"]
+    },
+    "cliffhanger": {
+      "text": "How does the episode end?",
+      "options": ["On a cliffhanger", "On a quiet moment", "On a laugh"]
+    },
+    "pause": {
+      "text": "Which of us is the first to press pause?",
+      "options": ["{me}", "{guest}", "Neither"]
+    },
+    "staircase": {
+      "text": "Does a staircase move?",
+      "options": ["Yes", "No"]
+    },
+    "first-animal": {
+      "text": "Which animal do we see first?",
+      "options": ["An owl", "A cat", "A rat or toad", "Another animal"]
+    },
+    "whisper": {
+      "text": "Does anyone whisper in the dark?",
+      "options": ["Yes", "No"]
+    },
+    "question": {
+      "text": "Which of us is the first to ask: “Who was that again?”",
+      "options": ["{me}", "{guest}", "Neither"]
+    },
+    "opening-person": {
+      "text": "Who do we see first in the finale?",
+      "options": ["Harry", "Ron or Hermione", "A member of staff", "Someone else"]
+    },
+    "crowd": {
+      "text": "Does the whole Great Hall cheer?",
+      "options": ["Yes", "No"]
+    },
+    "last-image": {
+      "text": "What does the last shot of the season show?",
+      "options": ["Hogwarts", "Harry", "Something else entirely"]
+    },
+    "tears": {
+      "text": "Which of us is the first to have tears in their eyes?",
+      "options": ["{me}", "{guest}", "Neither"]
+    }
+  }
+}

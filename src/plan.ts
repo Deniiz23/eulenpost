@@ -1,5 +1,5 @@
 import defaults from '../config/evenings.json' with { type: 'json' };
-import story from '../config/story.json' with { type: 'json' };
+import { LANGUAGE, TEXT, TEXTS } from './text';
 
 export const DAY = 24 * 60 * 60 * 1000;
 export const WEEK = 7 * DAY;
@@ -14,7 +14,7 @@ export const LIMITS = { evenings: [2, 8], episodes: [1, 4], questions: [1, 6], o
 export interface Question {
   id: string;
   text: string;
-  /** `{ich}` and `{gast}` stand for the names of the players. */
+  /** `{me}` and `{guest}` stand for the names of the players. */
   options: readonly string[];
 }
 
@@ -32,11 +32,21 @@ export interface Letter {
   signature: string;
 }
 
-/** What the page `/einrichten` can change. The server keeps it. */
+/** What the page `/setup` can change. The server keeps it. */
 export interface Plan {
+  /** Of the letter and of the whole game. */
+  language: string;
   letter: Letter;
   evenings: readonly PlannedEvening[];
 }
+
+/** The questions with these ids, from the file of a language. */
+const ask = (ids: readonly string[], { questions } = TEXT): Question[] => ids.map((id) => ({ id, ...(questions as Record<string, Omit<Question, 'id'>>)[id]! }));
+/** For as many evenings as there can be before the finale. */
+export const QUESTIONS = defaults.questions.map((ids) => ask(ids));
+export const FINALE = ask(defaults.finale);
+
+const letterOf = ({ letter: { greeting, paragraphs, signature } }: typeof TEXT): Letter => ({ greeting, text: paragraphs.join('\n'), signature });
 
 /** Moves a time on the clock. Counted in UTC, so that a change to summer time does not move the hour. */
 export const move = (start: string, by: number) => new Date(Date.parse(`${start}Z`) + by).toISOString().slice(0, 16);
@@ -76,7 +86,7 @@ export const chosenDay = ({ start, episodes }: PlannedEvening) => {
  * @param first the earliest day for the first evening
  * @param spare questions for each new evening
  */
-export function resize(evenings: readonly PlannedEvening[], count: number, first = chosenDay(evenings[0]!), spare: readonly (readonly Question[])[] = defaults.questions): PlannedEvening[] {
+export function resize(evenings: readonly PlannedEvening[], count: number, first = chosenDay(evenings[0]!), spare: readonly (readonly Question[])[] = QUESTIONS): PlannedEvening[] {
   const last = evenings.length - 1;
   const episodes = spread(evenings.reduce((sum, evening) => sum + evening.episodes, 0), count);
   const dates = starts(episodes, first, timeOf(evenings));
@@ -97,16 +107,38 @@ export function restart(evenings: readonly PlannedEvening[], now: Date): Planned
 
 /** The plan from `config/`: every episode on the evening it comes out. Once all are out, the evenings begin anew from today. */
 export function propose(now: Date): Plan {
-  const { greeting, paragraphs, signature } = story.letter;
   const episodes = spread(defaults.releases.length, defaults.evenings);
   const dates = starts(episodes);
   const evenings = episodes.map((amount, i) => ({
     start: dates[i]!,
     episodes: amount,
-    questions: i === episodes.length - 1 ? defaults.finale : defaults.questions[i]!,
+    questions: i === episodes.length - 1 ? FINALE : QUESTIONS[i]!,
   }));
   return {
-    letter: { greeting, text: paragraphs.join('\n'), signature },
+    language: LANGUAGE,
+    letter: letterOf(TEXT),
     evenings: new Date(dates.at(-1)!) < now ? restart(evenings, now) : evenings,
+  };
+}
+
+/**
+ * The plan for a page that is about to change its language. What somebody has written stays, only the proposed texts change.
+ * @param tipped numbers of the evenings whose questions are fixed
+ */
+export function translatePlan({ language, letter, evenings }: Plan, to: string, tipped: readonly number[] = []): Plan {
+  const [from, into] = [TEXTS[language]!, TEXTS[to]!];
+  const [before, after] = [letterOf(from), letterOf(into)];
+  const change = (part: keyof Letter) => (letter[part] === before[part] ? after[part] : letter[part]);
+  const known = new Map(Object.entries(from.questions).map(([id, { text, options }]) => [JSON.stringify([text, options]), id]));
+  return {
+    language: to,
+    letter: { greeting: change('greeting'), text: change('text'), signature: change('signature') },
+    evenings: evenings.map((evening, i) => ({
+      ...evening,
+      questions: evening.questions.map((question) => {
+        const id = tipped.includes(i + 1) ? undefined : known.get(JSON.stringify([question.text, question.options]));
+        return id ? ask([id], into)[0]! : question;
+      }),
+    })),
   };
 }

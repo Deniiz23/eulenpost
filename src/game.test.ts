@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EVENINGS } from './evenings';
-import { askedEvening, ceremonySteps, type EveningState, formatGains, gemLevels, isFinished, leaders, pendingEvenings, phaseOf, pointsFor, possessive, solvedEvenings, withNames } from './game';
+import { askedEvening, ceremonySteps, type EveningState, formatGains, gemLevels, isFinished, leaders, pendingEvenings, phaseOf, pointsFor, solvedEvenings, withNames } from './game';
 
 const evening: EveningState = { closed: false, submitted: [false, false], tips: [null, null], solution: null };
 
@@ -67,14 +67,10 @@ describe('game', () => {
     expect(ceremonySteps({ evenings: [solved, ...before, last] })).toEqual([[10, 0], ...before.map(() => [10, 0]), [30, 0], [50, 20]]);
   });
 
-  it('forms the German genitive of a name', () => {
-    expect(possessive('Clara')).toBe('Claras');
-    expect(possessive('Moritz')).toBe('Moritz’');
-  });
-
   it('names the players in the options', () => {
     expect(withNames('{gast}', ['Ada', 'Ben'])).toBe('Ben');
     expect(withNames('Schläft {ich} vor {gast} ein?', ['Ada', 'Ben'])).toBe('Schläft Ada vor Ben ein?');
+    expect(withNames('{me} and {guest}', ['Ada', 'Ben'])).toBe('Ada and Ben');
     expect(withNames('Niemand', ['Ada', 'Ben'])).toBe('Niemand');
   });
 

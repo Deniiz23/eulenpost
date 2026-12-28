@@ -5,6 +5,7 @@ import { EVENINGS, formatEpisodes } from './evenings';
 import { type Answers, formatGains, type GameState, phaseOf, withNames } from './game';
 import type { Question } from './plan';
 import { query } from './query';
+import { fill, list as listNames, TEXT } from './text';
 
 type Kind = 'tips' | 'solution';
 
@@ -44,21 +45,21 @@ export function createTipSheet(
           const tip = tips[player]?.[id];
           const hit = tip !== undefined && tip === solution?.[id];
           const line = element('dd', hit ? 'is-hit' : '', element('span', 'tip-name', state.names[player]!), element('span', '', nameOf(tip)));
-          if (hit) line.append(element('span', 'visually-hidden', ', richtig'));
+          if (hit) line.append(element('span', 'visually-hidden', TEXT.tips.isHit));
           return line;
         }),
-        ...(solution && !tips.some((tip) => tip?.[id] === solution[id]) ? [element('dd', 'is-solution', element('span', 'tip-name', 'Richtig'), element('span', '', nameOf(solution[id])))] : []),
+        ...(solution && !tips.some((tip) => tip?.[id] === solution[id]) ? [element('dd', 'is-solution', element('span', 'tip-name', TEXT.tips.solution), element('span', '', nameOf(solution[id])))] : []),
       ]),
     );
     const change = {
       open: [],
-      waiting: [button('Tipps ändern', 'link', () => ask('tips'))],
-      sealed: [button('Jetzt auflösen', 'link', () => ask('solution'))],
-      solved: [button('Auflösung ändern', 'link', () => ask('solution'))],
+      waiting: [button(TEXT.tips.change, 'link', () => ask('tips'))],
+      sealed: [button(TEXT.tips.solve, 'link', () => ask('solution'))],
+      solved: [button(TEXT.tips.correct, 'link', () => ask('solution'))],
     }[phase];
-    const title = phase === 'waiting' ? 'Deine Tipps' : phase === 'solved' ? 'So ging es aus' : 'Eure Tipps';
+    const title = phase === 'waiting' ? TEXT.tips.yours : phase === 'solved' ? TEXT.tips.result : TEXT.tips.both;
     const result = phase === 'solved' ? [element('p', 'tip-result', formatGains(state, index))] : [];
-    turnTo(title, list, ...result, element('div', 'tip-actions', ...change, close('Schließen')));
+    turnTo(title, list, ...result, element('div', 'tip-actions', ...change, close(TEXT.tips.close)));
   };
 
   const ask = (kind: Kind) => {
@@ -95,11 +96,11 @@ export function createTipSheet(
         });
         choice.setAttribute('aria-pressed', String(answers[id] === option));
         const tippedBy = kind === 'solution' ? state.names.filter((_, player) => tips[player]?.[id] === option) : [];
-        if (tippedBy.length) choice.append(element('small', '', `Tipp von ${tippedBy.join(' und ')}`));
+        if (tippedBy.length) choice.append(element('small', '', fill(TEXT.tips.by, { names: listNames(tippedBy) })));
         list.append(element('li', '', choice));
       }
-      const back = step > 0 ? button('Zurück', 'link', () => askFor(step - 1)) : close('Später');
-      turnTo(text, list, element('div', 'tip-actions', back, element('span', 'tip-step', `${step + 1} von ${questions().length}`)));
+      const back = step > 0 ? button(TEXT.tips.back, 'link', () => askFor(step - 1)) : close(TEXT.tips.later);
+      turnTo(text, list, element('div', 'tip-actions', back, element('span', 'tip-step', fill(TEXT.tips.step, { step: step + 1, count: questions().length }))));
     };
 
     const confirm = () => {
@@ -108,7 +109,7 @@ export function createTipSheet(
       error.role = 'alert';
       const picture = element('img');
       Object.assign(picture, { src: '/textures/seal.webp', alt: '', width: 512, height: 512 });
-      const seal = element('button', 'accept', picture, element('span', '', kind === 'tips' ? 'Versiegeln' : 'So war es'));
+      const seal = element('button', 'accept', picture, element('span', '', kind === 'tips' ? TEXT.tips.seal : TEXT.tips.sealSolution));
       seal.type = 'button';
       seal.addEventListener('click', async () => {
         seal.disabled = true;
@@ -128,7 +129,7 @@ export function createTipSheet(
           seal.disabled = false;
         }
       });
-      turnTo(kind === 'tips' ? 'Alles richtig so?' : 'War es so?', list, seal, error, element('div', 'tip-actions', button('Zurück', 'link', () => askFor(questions().length - 1)), close('Später')));
+      turnTo(kind === 'tips' ? TEXT.tips.check : TEXT.tips.checkSolution, list, seal, error, element('div', 'tip-actions', button(TEXT.tips.back, 'link', () => askFor(questions().length - 1)), close(TEXT.tips.later)));
     };
 
     // Continues a draft at the first open question. Without a draft it starts at the first question, so saved answers can be reviewed.
@@ -145,7 +146,7 @@ export function createTipSheet(
   return {
     open(evening: number, current: GameState) {
       [index, state] = [evening, current];
-      dialog.setAttribute('aria-label', `Tipps, ${formatEpisodes(EVENINGS[index]!)}`);
+      dialog.setAttribute('aria-label', fill(TEXT.tips.label, { episodes: formatEpisodes(EVENINGS[index]!) }));
       dialog.showModal();
       // Everything outside an open dialog is inert, so the button for the sound moves inside.
       dialog.append(query('#sound'));

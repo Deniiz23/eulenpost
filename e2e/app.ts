@@ -1,7 +1,7 @@
 import { rmSync } from 'node:fs';
 import { type APIRequestContext, expect, type Page, test as base } from '@playwright/test';
-import story from '../config/story.json' with { type: 'json' };
 import { propose } from '../src/plan';
+import { TEXT } from '../src/text';
 
 /** The keys of both players. Every test gets new ones. */
 export let PLAYERS: readonly string[] = [];
@@ -44,10 +44,10 @@ export const test = base.extend<{ players: readonly { name: string; house: strin
     expect(errors).toEqual([]);
   },
 });
-export { expect, story };
+export { expect, TEXT };
 
 export const send = async (request: APIRequestContext, player: Player, path: string, data: unknown) => {
-  const answer = await request.post(`/api/${path}`, { data, headers: { Cookie: `schluessel=${PLAYERS[player]}` } });
+  const answer = await request.post(`/api/${path}`, { data, headers: { Cookie: `key=${PLAYERS[player]}` } });
   expect(answer.ok(), await answer.text()).toBe(true);
   return answer.json();
 };
@@ -85,7 +85,7 @@ export const colourOf = async (page: Page, clip: { x: number; y: number; width: 
 /** Opens the app at a fixed date. Only `Date` is fixed, animations keep running. */
 export const open = async (page: Page, player: Player, date: string) => {
   await page.clock.setFixedTime(new Date(date));
-  await page.goto(`/ich/${PLAYERS[player]}`);
+  await page.goto(`/owl/${PLAYERS[player]}`);
 };
 
 /** Chooses an option for each question, then seals the page. */

@@ -50,7 +50,7 @@ final class GameTest extends TestCase
         self::assertSame($this->answers(1), $game->stateFor(0)['evenings'][0]['tips'][0]);
 
         $game->submitTips(1, 1, $this->answers(0));
-        $this->expectExceptionObject(new Refused('Die Tipps für diesen Abend sind schon versiegelt.'));
+        $this->expectExceptionObject(new Refused('tips-sealed'));
         $game->submitTips(0, 1, $this->answers(0));
     }
 
@@ -72,7 +72,7 @@ final class GameTest extends TestCase
             $game->enterSolution(1, $this->answers(0));
             self::fail('One player has not tipped yet.');
         } catch (Refused $refused) {
-            self::assertSame('Erst müssen beide getippt haben.', $refused->getMessage());
+            self::assertSame('tips-missing', $refused->getMessage());
         }
 
         $game->submitTips(1, 1, $this->answers(1));

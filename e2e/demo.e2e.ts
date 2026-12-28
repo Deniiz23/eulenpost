@@ -1,4 +1,4 @@
-import { expect, story, test } from './app';
+import { expect, test, TEXT } from './app';
 
 test.use({ players: null });
 
@@ -48,11 +48,25 @@ test('the demo plays without the server and leaves the device alone', async ({ p
   await expect(app.locator('body')).not.toHaveClass(/is-still/);
   await page.waitForTimeout(1200);
   await app.locator('#skip').click();
-  await expect(app.locator('#countdown')).toHaveText(new RegExp(story.cup.name));
+  await expect(app.locator('#countdown')).toHaveText(new RegExp(TEXT.cup.name));
 
   await page.goBack();
   await expect(scene('Buch')).toHaveAttribute('aria-current', 'true');
   await expect(app.locator('#book')).toBeVisible();
   expect(calls).toEqual([]);
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
+});
+
+test.describe('for a browser in another language', () => {
+  test.use({ locale: 'fr-FR' });
+
+  test('the demo is in English and can change to German', async ({ page }) => {
+    await page.goto('/demo#candles');
+    const app = page.frameLocator('#app');
+    await expect(app.locator('#countdown')).toHaveText('Tonight', { timeout: 40_000 });
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.getByRole('button', { name: 'Deutsch' }).click();
+    await expect(app.locator('#countdown')).toHaveText('Heute Abend', { timeout: 40_000 });
+    await expect(page.getByRole('link', { name: 'Kerzen' })).toHaveAttribute('aria-current', 'true');
+  });
 });

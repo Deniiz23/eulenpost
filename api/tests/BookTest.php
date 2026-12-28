@@ -57,7 +57,7 @@ final class BookTest extends TestCase
         $this->finish('Gut');
         self::assertSame(['Frühstück im Bett', null], $this->book->stateFor(0)['wishes']);
         self::assertSame(['Frühstück im Bett', 'Ein Tag ohne Handy'], $this->book->stateFor(1)['wishes']);
-        $this->expectExceptionObject(new Refused('Das Spiel ist entschieden, die Wünsche stehen fest.'));
+        $this->expectExceptionObject(new Refused('wishes-fixed'));
         $this->book->wish(1, 'Doch lieber Kuchen');
     }
 
@@ -74,7 +74,7 @@ final class BookTest extends TestCase
             $this->book->write(1, 1, 'answer', 'Ja');
             self::fail('Nobody has asked.');
         } catch (Refused $refused) {
-            self::assertSame('Diese Frage gibt es nicht mehr.', $refused->getMessage());
+            self::assertSame('question-gone', $refused->getMessage());
         }
         $this->book->write(0, 1, 'question', 'Weinst du?');
         $this->book->write(0, 1, 'question', 'Lachst du?');
@@ -88,7 +88,7 @@ final class BookTest extends TestCase
         $evening = $this->book->stateFor(0)['evenings'][0];
         self::assertSame([['Lachst du?', null], [null, 'Immer']], [$evening['questions'], $evening['answers']]);
 
-        $this->expectExceptionObject(new Refused('Auf diese Frage gibt es schon eine Antwort.'));
+        $this->expectExceptionObject(new Refused('question-answered'));
         $this->book->write(0, 1, 'question', 'Oder doch?');
     }
 

@@ -17,16 +17,16 @@ test('the owl brings the letter, and the answer opens the overview', async ({ pa
   await expect(page.locator('#overview')).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('#countdown')).toHaveText('Morgen Abend');
 
-  const state = await request.get('/api/state', { headers: { Cookie: `schluessel=${PLAYERS[1]}` } });
+  const state = await request.get('/api/state', { headers: { Cookie: `key=${PLAYERS[1]}` } });
   expect((await state.json()).accepted).toBe(true);
   await page.reload();
   await expect(page.locator('#overview')).toBeVisible();
   await expect(page.locator('#start')).toBeHidden();
 
   // The same phone with the link of the other player must not accept for them.
-  await page.goto(`/ich/${PLAYERS[0]}`);
+  await page.goto(`/owl/${PLAYERS[0]}`);
   await page.waitForLoadState('networkidle');
-  const other = await request.get('/api/state', { headers: { Cookie: `schluessel=${PLAYERS[0]}` } });
+  const other = await request.get('/api/state', { headers: { Cookie: `key=${PLAYERS[0]}` } });
   expect((await other.json()).accepted).toBe(false);
 });
 
@@ -56,4 +56,21 @@ test('without a personal link there is only the invitation', async ({ page }) =>
   await page.goto('/');
   await expect(page.locator('#start')).toBeEnabled({ timeout: 40_000 });
   await expect(page.locator('#overview')).toBeHidden();
+});
+
+test.describe('in a browser with another language', () => {
+  test.use({ locale: 'en-GB' });
+
+  test('a late server does not take the owl away', async ({ page }) => {
+    let calls = 0;
+    // The first answer gets lost, the next attempt follows seconds later.
+    await page.route('**/api/state', (route) => (calls++ ? route.continue() : route.abort()));
+    await open(page, 1, '2026-12-21T12:00');
+    await page.locator('#start').click({ timeout: 40_000 });
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('language'))).toBe('de');
+    await expect(page.locator('#start')).toBeHidden();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  });
 });

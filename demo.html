@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#070b1c" />
     <link rel="icon" href="/icon.svg" />
-    <title>{{appName}}, die Demo</title>
+    <title data-text="demo.title">Eulenpost</title>
   </head>
   <body>
-    <iframe id="app" title="Die App mit einem Beispielspiel"></iframe>
-    <nav aria-label="Szenen der Demo">
-      <a href="#einladung">Einladung</a>
-      <a href="#kerzen">Kerzen</a>
-      <a href="#tippspiel">Tippspiel</a>
-      <a href="#buch">Buch</a>
-      <a href="#finale">Finale</a>
+    <iframe id="app" data-label="demo.app"></iframe>
+    <nav data-label="demo.scenes">
+      <a href="#invitation" data-text="demo.invitation"></a>
+      <a href="#candles" data-text="demo.candles"></a>
+      <a href="#tips" data-text="demo.tips"></a>
+      <a href="#book" data-text="demo.book"></a>
+      <a href="#finale" data-text="demo.finale"></a>
     </nav>
     <script type="module" src="/src/demo.ts"></script>
   </body>

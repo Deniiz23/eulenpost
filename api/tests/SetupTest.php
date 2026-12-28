@@ -35,7 +35,7 @@ final class SetupTest extends TestCase
     {
         $entries = [
             'players' => [['name' => ' Clara ', 'house' => 'rubies'], ['name' => 'Moritz', 'house' => 'emeralds']],
-            'plan' => ['letter' => ['greeting' => 'Hallo {gast},', 'text' => "Komm vorbei.\nBring Kekse mit.", 'signature' => '{ich}'], 'evenings' => self::evenings()],
+            'plan' => ['language' => 'de', 'letter' => ['greeting' => 'Hallo {gast},', 'text' => "Komm vorbei.\nBring Kekse mit.", 'signature' => '{ich}'], 'evenings' => self::evenings()],
         ];
         foreach ($changes as $path => $value) {
             $place = &$entries;
@@ -57,7 +57,7 @@ final class SetupTest extends TestCase
         self::assertSame(['Clara', 'Moritz'], array_column($state['players'], 'name'));
         self::assertSame(self::entries()['plan'], $state['plan']);
 
-        $this->expectExceptionObject(new Refused('Das Spiel ist schon eingerichtet. Ändern kann es nur, wer es angelegt hat.', 403));
+        $this->expectExceptionObject(new Refused('setup-done', 403));
         $this->setup->save(null, self::entries());
     }
 
@@ -112,9 +112,9 @@ final class SetupTest extends TestCase
         $this->setup->save(0, self::entries(['plan.evenings.0.start' => '2030-06-02T19:30', 'plan.evenings.1.questions.0.text' => 'Und das Ende?']));
         self::assertSame('Und das Ende?', $this->store->plan()['evenings'][1]['questions'][0]['text']);
 
-        $this->assertRefused('Für Abend 1 gibt es schon Tipps, seine Fragen stehen fest.', 0, self::entries(['plan.evenings.0.questions.0.options.0' => 'Rosa']));
+        $this->assertRefused('setup-questions-fixed', 0, self::entries(['plan.evenings.0.questions.0.options.0' => 'Rosa']));
         $third = ['start' => '2030-07-01T20:00'] + self::evenings()[1];
-        $this->assertRefused('Ihr habt schon angefangen, die Zahl der Abende steht fest.', 0, self::entries(['plan.evenings.2' => $third]));
+        $this->assertRefused('setup-count-fixed', 0, self::entries(['plan.evenings.2' => $third]));
     }
 
     public function testTheBookFixesOnlyTheNumberOfEvenings(): void
@@ -146,6 +146,8 @@ final class SetupTest extends TestCase
         yield 'text' => ['Clara'];
         foreach ([
             'one player' => ['players' => [['name' => 'Clara', 'house' => 'rubies']]],
+            'no language' => ['plan.language' => null],
+            'a language that is a path' => ['plan.language' => '../de'],
             'no name' => ['players.0.name' => '  '],
             'a list as name' => ['players.0.name' => ['Clara']],
             'a long name' => ['players.0.name' => str_repeat('ä', 21)],

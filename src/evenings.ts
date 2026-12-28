@@ -1,5 +1,5 @@
 import { DAY, type PlannedEvening, propose, type Question } from './plan';
-import { inWords } from './story';
+import { fill, inWords, LOCALE, TEXT } from './text';
 
 export interface Evening {
   start: string;
@@ -26,16 +26,17 @@ export const arrange = (planned: readonly PlannedEvening[]) => {
   EVENINGS = number(planned);
 };
 
-/** What a text may say about the evenings: `{abende}` and `{folgen}`. There are always at least two of both. */
-export const totals = (evenings = EVENINGS) => ({
-  abende: `${inWords(evenings.length)} Abende`,
-  folgen: `${inWords(evenings.flatMap(({ episodes }) => episodes).length)} Folgen`,
-});
+/** What a text may say about the evenings, with the German names of the placeholders too. There are always at least two of both. */
+export const totals = (planned = EVENINGS) => {
+  const evenings = fill(TEXT.evening.evenings, { count: inWords(planned.length) });
+  const episodes = fill(TEXT.evening.episodes, { count: inWords(planned.flatMap(({ episodes }) => episodes).length) });
+  return { evenings, abende: evenings, episodes, folgen: episodes };
+};
 
-const shortDay = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: 'numeric', month: 'long' });
-const longDay = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
-const numericDay = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'numeric' });
-const clock = new Intl.DateTimeFormat('de-DE', { hour: 'numeric', minute: '2-digit' });
+const shortDay = new Intl.DateTimeFormat(LOCALE, { weekday: 'short', day: 'numeric', month: 'long' });
+const longDay = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
+const numericDay = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'numeric' });
+const clock = new Intl.DateTimeFormat(LOCALE, { hour: 'numeric', minute: '2-digit' });
 
 const dayOf = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
 /** Counts calendar days, whatever the time of day. */
@@ -48,20 +49,20 @@ export const daysUntil = ({ start }: Evening, now: Date) => (dayOf(new Date(star
 export const nextEvening = (now: Date, evenings = EVENINGS, solved: readonly number[] = [], pending: readonly number[] = []) =>
   evenings.findIndex((evening, i) => !solved.includes(i) && (pending.includes(i) || daysUntil(evening, now) >= 0));
 
-/** `20 Uhr` or `19:30 Uhr` */
-export const formatTime = ({ start }: Evening) => `${clock.format(new Date(start)).replace(':00', '')} Uhr`;
+export const formatTime = ({ start }: Evening) => fill(TEXT.evening.time, { time: clock.format(new Date(start)) });
 export const formatShortDay = ({ start }: Evening) => shortDay.format(new Date(start));
 export const formatLongDay = ({ start }: Evening) => longDay.format(new Date(start));
 export const formatNumericDay = ({ start }: Evening) => numericDay.format(new Date(start));
 
-/** `Folge 3`, `Folgen 1 und 2` or `Folgen 1 bis 4` */
+/** `Episode 3`, `Episodes 1 and 2` or `Episodes 1 to 4` */
 export const formatEpisodes = ({ episodes }: Evening) =>
-  episodes.length > 1 ? `Folgen ${episodes[0]} ${episodes.length > 2 ? 'bis' : 'und'} ${episodes.at(-1)}` : `Folge ${episodes[0]}`;
+  fill(TEXT.evening[episodes.length > 2 ? 'more' : episodes.length > 1 ? 'two' : 'one'], { first: episodes[0]!, last: episodes.at(-1)! });
 
 export function formatCountdown(evening: Evening, now: Date) {
   const days = daysUntil(evening, now);
-  if (days < 0) return 'Schon gesehen';
-  if (days === 0) return 'Heute Abend';
-  if (days === 1) return 'Morgen Abend';
-  return `In ${days} Tagen`;
+  const { seen, today, tomorrow, later } = TEXT.evening;
+  if (days < 0) return seen;
+  if (days === 0) return today;
+  if (days === 1) return tomorrow;
+  return fill(later, { days });
 }
