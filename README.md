@@ -4,17 +4,11 @@
 
 # Eulenpost
 
-An owl brings a 3D invitation to your phone. Then it becomes a guessing game for two.
+An owl flies to your phone with an invitation to watch the new Harry Potter series. After that, it's a guessing game for two.
 
 <p>
   <a href="https://github.com/Deniiz23/eulenpost/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/Deniiz23/eulenpost/check.yml?label=check&labelColor=0b1a33" alt="Check"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f3cf8a?labelColor=0b1a33" alt="MIT license"></a>
-  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-0b1a33?logo=typescript&logoColor=f3cf8a" alt="TypeScript"></a>
-  <a href="https://threejs.org"><img src="https://img.shields.io/badge/Three.js-0b1a33?logo=threedotjs&logoColor=f3cf8a" alt="Three.js"></a>
-  <a href="https://www.php.net"><img src="https://img.shields.io/badge/PHP%208.4%2B-0b1a33?logo=php&logoColor=f3cf8a" alt="PHP 8.4+"></a>
-  <a href="https://sqlite.org"><img src="https://img.shields.io/badge/SQLite-0b1a33?logo=sqlite&logoColor=f3cf8a" alt="SQLite"></a>
-  <a href="https://www.blender.org"><img src="https://img.shields.io/badge/Blender-0b1a33?logo=blender&logoColor=f3cf8a" alt="Blender"></a>
-  <a href="https://claude.com/claude-code"><img src="https://img.shields.io/badge/Claude%20Code-0b1a33?logo=claude&logoColor=f3cf8a" alt="Claude Code"></a>
 </p>
 
 [Run it](#run-it) · [Make it your own](#make-it-your-own) · [Host it](#host-it) · [Deutsch](README.de.md)
@@ -23,7 +17,7 @@ An owl brings a 3D invitation to your phone. Then it becomes a guessing game for
 
 </div>
 
-An owl flies out of the night, lands in front of you and holds out a letter with your name on it. Break the seal and you are invited to watch a TV series together, evening by evening.
+An owl flies out of the night, lands in front of you and holds out a letter with your name on it. Break the seal and you are invited to watch the new Harry Potter series together, evening by evening.
 
 I made this web app as a present. "Eulenpost" is German for owl post, and the invitation runs in the browser of a phone. Once you accept, it turns into a small game for two: before each evening you both guess what is going to happen, and neither of you sees the other's answers until both are sealed. There is also a book where you keep a photo and a sentence from every evening.
 
@@ -39,21 +33,13 @@ I am a full-stack PHP developer. All the code in this repo was written by [Claud
 
 I have not read every line. There are unit tests for frontend and server, and browser tests that click through the app in WebKit. If you find something odd, please open an issue.
 
-## Some things worth a look
-
-- The castle is lit in Blender, not on the phone. Its light is stored as one picture with a channel each for fire, moon and sky, and [`castle.ts`](src/scene/castle.ts) mixes them while you fly.
-- The lake and the reflections of the boats use the same waves ([`water.ts`](src/scene/water.ts)). With separate ones the boats looked pasted on.
-- The background waltz is a Python script. [`render.py`](tools/music/render.py) holds the notes and computes a seamless loop. Most of the other sounds are made in the browser with Web Audio ([`night-sounds.ts`](src/audio/night-sounds.ts)).
-- The rules of the game are in one PHP class, [`Game.php`](api/src/Game.php), with SQLite behind it.
-- Without WebGL, or if someone prefers reduced motion, the app shows still pictures instead of 3D.
-
-The frontend is TypeScript with Three.js and Vite, without a UI framework.
-
 ## Run it
 
 There is no public demo, but you can play one yourself. You need Node 22.12 or newer:
 
 ```sh
+git clone https://github.com/Deniiz23/eulenpost.git
+cd eulenpost
 npm install
 npm run dev
 ```
@@ -67,7 +53,7 @@ composer --working-dir=api install
 npm run api
 ```
 
-Then open `/setup`. Enter two names, pick a house for each, and you get a personal link for both of you. At the top you can switch between English and German, for the page and for the invitation. Everything else is filled in already: the letter, seven evenings on the days the episodes come out in Germany, and four questions for each. Once the season has begun, they start on one of the next Mondays instead, one a week.
+Then open `/setup`. Enter two names, pick a house for each, and you get a personal link for each of you. At the top you can switch between English and German, for the page and for the invitation. Everything else is filled in already: the letter, seven evenings, and four questions for each. The evenings start on one of the next Mondays, one a week.
 
 Whoever opens that page first sets up the game, and anyone who knows a personal link can play as that person. So keep the app in your home network or put a login in front of it.
 
@@ -88,7 +74,7 @@ You don't need to touch any code for this. On the page `/setup`, whoever set up 
 
 <p align="center"><img src="docs/setup.webp" width="600" alt="The setup page: two names, four hourglasses to choose from for each, and the letter with a preview on parchment"></p>
 
-You can move a date at any time, and evenings that have passed are crossed out in the letter. Once one of you has sealed a guess for an evening, its questions stay as they are, and so does the number of evenings.
+You can move a date at any time, and evenings that have passed are crossed out in the letter. Once one of you has sealed a guess for an evening, its questions stay as they are. The number of evenings is fixed from the first guess, or from the first text or photo for an evening in the book.
 
 For anything beyond that, fork it. The defaults and all texts are in files. Run `npm run build` again after a change.
 
@@ -113,13 +99,23 @@ composer --working-dir=api install --no-dev
 docker compose -f deploy/compose.yaml up -d
 ```
 
-This serves the app at `http://localhost:8082`, and `/setup` sets it up. Your phones only reach it if you put the address of the computer in front of the last command, for example `LISTEN=192.168.1.10:8082`. Do that before you set up the game, so the personal links are right.
+This serves the app at `http://localhost:8082`. Open `/setup` there to set up your game. Your phones only reach it if you put the address of the computer in front of the last command, for example `LISTEN=192.168.1.10:8082`. Then open `/setup` at that address too, because the personal links use it. `localhost` no longer works in that case.
 
 Everything you set up, the links, tips and photos are in the Docker volume `eulenpost_data`. To start over, stop the app with `docker compose -f deploy/compose.yaml down -v`, which deletes all of them. `--no-dev` removes PHPUnit, so run `composer --working-dir=api install` before you test again.
 
+## Some things worth a look
+
+- The castle is lit in Blender, not on the phone. Its light is stored as one picture with a channel each for fire, moon and sky, and [`castle.ts`](src/scene/castle.ts) mixes them while you fly.
+- The lake and the reflections of the boats use the same waves ([`water.ts`](src/scene/water.ts)). With separate ones the boats looked pasted on.
+- The background waltz is a Python script. [`render.py`](tools/music/render.py) holds the notes and computes a seamless loop. Most of the other sounds are made in the browser with Web Audio ([`night-sounds.ts`](src/audio/night-sounds.ts)).
+- The rules of the guessing game are in one PHP class, [`Game.php`](api/src/Game.php), with SQLite behind it.
+- Without WebGL, or if someone prefers reduced motion, the app shows still pictures instead of 3D.
+
+The frontend is TypeScript with Three.js and Vite, without a UI framework.
+
 ## Unofficial fan project
 
-Eulenpost is not affiliated with or endorsed by Warner Bros., HBO or J. K. Rowling, and I don't make money with it. It contains no logos, pictures or music from the films, the series or the games. Names and motifs from Harry Potter do appear in the texts and pictures. They are trademarks of and © Warner Bros. Entertainment Inc., publishing rights © J. K. Rowling. The MIT license does not cover them.
+Eulenpost is not affiliated with or endorsed by Warner Bros., HBO or J. K. Rowling, and I don't make money with it. It contains no logos, pictures or music from the films, the series or the games. Names and motifs from Harry Potter do appear in the texts and pictures. The rights to them belong to Warner Bros. Entertainment Inc., the publishing rights to J. K. Rowling. The MIT license does not cover them.
 
 ## License
 

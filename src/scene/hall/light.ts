@@ -5,7 +5,7 @@ import { NOISE } from '../noise';
 /** Metres from the doors to the last candle. */
 const DEPTH = 46;
 
-/** AgX tone mapping with deep shadows, as used when hall and castle were lit in Blender. Shortened from Three.js, see CREDITS.md. */
+/** AgX tone mapping with deep shadows, as used when hall and castle were lit in Blender. Shortened from Three.js, licenses in public/notices.txt. */
 export const FILM = /* glsl */ `
   vec3 film(vec3 c) {
     c = mat3(0.5448, 0.1404, 0.0888, 0.3738, 0.7541, 0.1789, 0.0814, 0.1054, 0.7323) * c;
