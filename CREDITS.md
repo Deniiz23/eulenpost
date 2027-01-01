@@ -21,7 +21,7 @@ Eulenpost is a project by [Deniiz23](https://github.com/Deniiz23), who had the i
 
 Wings, tail, head, breast and legs have separate feathers. The eyes are redrawn and have lids. The plumage is also painted into the textures, and the textures were reduced to 1024 px and converted to WebP.
 
-CC BY requires attribution. The app shows it on the overview, and it is in the source of `index.html`. Please keep both. The license also covers the pictures that show the owl: `public/icons`, `public/stills/owl-*`, `docs/logo.webp`, `docs/owl.webp`, `docs/owl.de.webp` and `docs/flight.webp`.
+CC BY requires attribution. The app shows it on the overview, and it is in the source of `index.html`. Please keep both. The license also covers the pictures that show the owl: `public/icons`, `public/stills/owl-*`, `public/social.jpg`, `docs/logo.webp`, `docs/owl.webp`, `docs/owl.de.webp` and `docs/flight.webp`.
 
 ## Everything else
 

@@ -135,7 +135,7 @@ export function createBook(first: GameState, save: (path: string, body: unknown)
 
   const sealed = (text: string) => {
     const seal = element('img');
-    Object.assign(seal, { src: '/textures/seal.webp', alt: '', width: 512, height: 512 });
+    Object.assign(seal, { src: `${import.meta.env.BASE_URL}textures/seal.webp`, alt: '', width: 512, height: 512 });
     return element('p', 'sealed', seal, element('span', '', text));
   };
 

@@ -5,7 +5,7 @@ import waltz from './waltz.mp3';
 /** The waltz comes from `tools/music`, the voice of the dragon from `tools/dragon`. Everything else is synthesised here. */
 
 /** An optional recording that replaces the waltz. Not in Git, see `tools/music/README.md`. */
-const TITLE = '/audio/title.mp3';
+const TITLE = `${import.meta.env.BASE_URL}audio/title.mp3`;
 
 /** Seconds. The file starts MARGIN before the first bar, see `tools/music/render.py`. The loop starts in the middle of that. */
 const MARGIN = 0.5;

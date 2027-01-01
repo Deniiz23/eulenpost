@@ -11,6 +11,8 @@ An owl flies to your phone with an invitation to watch the new Harry Potter seri
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f3cf8a?labelColor=0b1a33" alt="MIT license"></a>
 </p>
 
+**[Play the demo](https://deniiz23.github.io/eulenpost/demo)**
+
 [Run it](#run-it) · [Make it your own](#make-it-your-own) · [Host it](#host-it) · [Deutsch](README.de.md)
 
 <img src="docs/flight.webp" width="300" alt="Flying over a lake at night, between the towers of a castle and down to its gate">
@@ -35,7 +37,9 @@ I have not read every line. There are unit tests for frontend and server, and br
 
 ## Run it
 
-There is no public demo, but you can play one yourself. You need Node 22.12 or newer:
+The [demo](https://deniiz23.github.io/eulenpost/demo) runs in your browser, best on a phone and with sound. A bar at the bottom takes you through a made-up game, from the invitation to the finale. Nothing you enter there leaves your device. Don't show it to your guest, it gives the finale away.
+
+To run it yourself you need Node 22.12 or newer:
 
 ```sh
 git clone https://github.com/Deniiz23/eulenpost.git
@@ -44,7 +48,7 @@ npm install
 npm run dev
 ```
 
-Open `/demo` at the address it prints. A bar at the bottom takes you through a made-up game, from the invitation to the finale. Don't show it to your guest, it gives the finale away.
+Open `/demo` at the address it prints.
 
 A game of your own also needs PHP 8.4 or newer with SQLite and mbstring, and Composer. Run this in a second terminal:
 

@@ -163,6 +163,7 @@
     "keptSecret": "Dein eigener Wunsch bleibt dein Geheimnis."
   },
   "credit": {
+    "unofficial": "Inoffizielles Fanprojekt.",
     "owl": "Eule nach",
     "name": "„Snowy Owl“ von Lilly!",
     "changed": "verändert"
@@ -257,6 +258,7 @@
     "tips": "Tippspiel",
     "book": "Buch",
     "finale": "Finale",
+    "code": "Code",
     "evenings": [
       {
         "sentences": ["Du hast beim ersten Zauber meine Hand zerquetscht.", "Nach zehn Minuten war das Popcorn leer."],

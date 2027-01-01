@@ -49,11 +49,11 @@ const PICTURE = { height: 2.18, middle: 1.06 };
  */
 export async function createAward(renderer: WebGLRenderer, pixelRatio: number, water: { valley: Texture; ripples: Texture }, nextFrame: () => Promise<void>) {
   const [files, models] = [new FileLoader().setResponseType('arraybuffer'), new GLTFLoader()];
-  const [hallFile, cupFile, castleFile] = await Promise.all(['hall', 'cup', 'castle'].map((name) => files.loadAsync(`/models/${name}.glb`) as Promise<ArrayBuffer>));
+  const [hallFile, cupFile, castleFile] = await Promise.all(['hall', 'cup', 'castle'].map((name) => files.loadAsync(`${import.meta.env.BASE_URL}models/${name}.glb`) as Promise<ArrayBuffer>));
   // The files may arrive at any time, and unpacking them is expensive too.
   const unpack = async (file: ArrayBuffer) => {
     await nextFrame();
-    return models.parseAsync(file, '/models/');
+    return models.parseAsync(file, `${import.meta.env.BASE_URL}models/`);
   };
   const hallModel = await unpack(hallFile!);
   const cupModel = await unpack(cupFile!);

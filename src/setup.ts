@@ -40,7 +40,7 @@ const saveButton = query<HTMLButtonElement>('#save');
 
 const picture = (kind: string) => {
   const image = element('img');
-  Object.assign(image, { src: `/textures/hourglass-${kind}.webp`, alt: '', width: 272, height: 768 });
+  Object.assign(image, { src: `${import.meta.env.BASE_URL}textures/hourglass-${kind}.webp`, alt: '', width: 272, height: 768 });
   return image;
 };
 

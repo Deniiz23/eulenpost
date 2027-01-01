@@ -126,23 +126,24 @@ export async function createStage(canvas: HTMLCanvasElement, events: StageEvents
   renderer.setPixelRatio(pixelRatio);
   renderer.toneMapping = ACESFilmicToneMapping;
 
-  const textures = new TextureLoader();
+  const textures = new TextureLoader().setPath(import.meta.env.BASE_URL);
+  const models = new GLTFLoader().setPath(import.meta.env.BASE_URL);
   const [model, moonSurface, valley, lake, boat, back, pocket, pocketNormal, shadow, flap, flapNormal, lining, seal, sealNormal, parchment] = await Promise.all([
-    new GLTFLoader().loadAsync('/models/owl.glb'),
-    textures.loadAsync('/textures/moon.jpg'),
-    textures.loadAsync('/textures/valley.webp'),
-    textures.loadAsync('/textures/lake.webp'),
-    new GLTFLoader().loadAsync('/models/boat.glb'),
-    textures.loadAsync('/textures/envelope-back.webp'),
-    textures.loadAsync('/textures/envelope-pocket.webp'),
-    textures.loadAsync('/textures/envelope-pocket-normal.webp'),
-    textures.loadAsync('/textures/envelope-shadow.webp'),
-    textures.loadAsync('/textures/envelope-flap.webp'),
-    textures.loadAsync('/textures/envelope-flap-normal.webp'),
-    textures.loadAsync('/textures/envelope-lining.webp'),
-    textures.loadAsync('/textures/seal.webp'),
-    textures.loadAsync('/textures/seal-normal.webp'),
-    textures.loadAsync('/textures/parchment.webp'),
+    models.loadAsync('models/owl.glb'),
+    textures.loadAsync('textures/moon.jpg'),
+    textures.loadAsync('textures/valley.webp'),
+    textures.loadAsync('textures/lake.webp'),
+    models.loadAsync('models/boat.glb'),
+    textures.loadAsync('textures/envelope-back.webp'),
+    textures.loadAsync('textures/envelope-pocket.webp'),
+    textures.loadAsync('textures/envelope-pocket-normal.webp'),
+    textures.loadAsync('textures/envelope-shadow.webp'),
+    textures.loadAsync('textures/envelope-flap.webp'),
+    textures.loadAsync('textures/envelope-flap-normal.webp'),
+    textures.loadAsync('textures/envelope-lining.webp'),
+    textures.loadAsync('textures/seal.webp'),
+    textures.loadAsync('textures/seal-normal.webp'),
+    textures.loadAsync('textures/parchment.webp'),
   ]);
 
   const scene = new Scene();

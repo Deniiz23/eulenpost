@@ -6,7 +6,10 @@ test('the demo plays without the server and leaves the device alone', async ({ p
   await page.route('**/api/**', (route) => route.abort());
   const calls: string[] = [];
   page.on('request', (request) => new URL(request.url()).pathname.startsWith('/api/') && calls.push(request.url()));
-  await page.goto('/demo');
+  const missing: string[] = [];
+  // The repository has no music of its own, then the waltz plays.
+  page.on('response', (response) => response.status() >= 400 && !response.url().endsWith('/audio/title.mp3') && missing.push(response.url()));
+  await page.goto('demo');
   const app = page.frameLocator('#app');
   const scene = (name: string) => page.getByRole('navigation').getByRole('link', { name });
   const fillIn = async (choice: number) => {
@@ -54,6 +57,7 @@ test('the demo plays without the server and leaves the device alone', async ({ p
   await expect(scene('Buch')).toHaveAttribute('aria-current', 'true');
   await expect(app.locator('#book')).toBeVisible();
   expect(calls).toEqual([]);
+  expect(missing).toEqual([]);
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 });
 
@@ -61,7 +65,7 @@ test.describe('for a browser in another language', () => {
   test.use({ locale: 'fr-FR' });
 
   test('the demo is in English and can change to German', async ({ page }) => {
-    await page.goto('/demo#candles');
+    await page.goto('demo#candles');
     const app = page.frameLocator('#app');
     await expect(app.locator('#countdown')).toHaveText('Tonight', { timeout: 40_000 });
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');

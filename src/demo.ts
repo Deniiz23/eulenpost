@@ -10,7 +10,7 @@ import { LANGUAGE, translatePage } from './text';
 const frame = query<HTMLIFrameElement>('#app');
 translatePage();
 query('nav').append(...languageButtons(true, endScene));
-const links = [...document.querySelectorAll<HTMLAnchorElement>('nav a')];
+const links = [...document.querySelectorAll<HTMLAnchorElement>('nav a[href^="#"]')];
 
 const play = () => {
   const current = links.find(({ hash }) => hash === location.hash) ?? links[0]!;
@@ -19,7 +19,7 @@ const play = () => {
     else link.removeAttribute('aria-current');
   }
   // Replaces the page in the frame, so that the way back leads through the scenes only once.
-  frame.contentWindow!.location.replace(`/?demo=${current.hash.slice(1)}&lang=${LANGUAGE}`);
+  frame.contentWindow!.location.replace(`${import.meta.env.BASE_URL}?demo=${current.hash.slice(1)}&lang=${LANGUAGE}`);
 };
 
 const restart = () => {

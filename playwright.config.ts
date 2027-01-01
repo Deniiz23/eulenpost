@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // Not the ports of `npm run dev`, so both can run.
-const [SITE, API] = [4180, 8002];
+const [SITE, API, PAGES] = [4180, 8002, 4181];
 const data = `${import.meta.dirname}/e2e/.data`;
 
 export default defineConfig({
@@ -21,6 +21,11 @@ export default defineConfig({
     baseURL: `http://localhost:${SITE}`,
     trace: 'retain-on-failure',
   },
+  projects: [
+    { name: 'app' },
+    // The public demo, as GitHub Pages serves it.
+    { name: 'pages', testMatch: 'demo.e2e.ts', use: { baseURL: `http://localhost:${PAGES}/eulenpost/` } },
+  ],
   webServer: [
     {
       command: `mkdir -p ${data} && php -S localhost:${API} api/public/index.php`,
@@ -30,5 +35,6 @@ export default defineConfig({
       stderr: 'ignore',
     },
     { command: `npx vite preview --port ${SITE} --strictPort`, env: { API: `http://localhost:${API}` }, port: SITE },
+    { command: `npx vite preview --mode demo --outDir dist-demo --port ${PAGES} --strictPort`, port: PAGES },
   ],
 });
