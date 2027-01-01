@@ -11,6 +11,8 @@ Eine Eule bringt eine Einladung zur neuen Harry-Potter-Serie aufs Handy. Danach 
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f3cf8a?labelColor=0b1a33" alt="MIT-Lizenz"></a>
 </p>
 
+**[Demo ausprobieren](https://deniiz23.github.io/eulenpost/demo)**
+
 [Starten](#starten) · [Anpassen](#anpassen) · [Selbst hosten](#selbst-hosten) · [English](README.md)
 
 <img src="docs/flight.webp" width="300" alt="Flug über einen nächtlichen See, zwischen den Türmen eines Schlosses hindurch bis vor das Tor">
@@ -35,7 +37,9 @@ Ich habe nicht jede Zeile gelesen. Für Frontend und Server gibt es Unit-Tests, 
 
 ## Starten
 
-Eine öffentliche Demo gibt es nicht, aber du kannst sie selbst starten. Du brauchst Node 22.12 oder neuer:
+Die [Demo](https://deniiz23.github.io/eulenpost/demo) läuft im Browser, am besten auf dem Handy und mit Ton. Eine Leiste am unteren Rand führt dich durch ein erfundenes Spiel, von der Einladung bis zum Finale. Was du dort eingibst, bleibt auf deinem Gerät. Zeig sie deinem Gast nicht, sie verrät das Finale.
+
+Wenn du sie selbst starten willst, brauchst du Node 22.12 oder neuer:
 
 ```sh
 git clone https://github.com/Deniiz23/eulenpost.git
@@ -44,7 +48,7 @@ npm install
 npm run dev
 ```
 
-Öffne `/demo` unter der Adresse, die der Befehl ausgibt. Eine Leiste am unteren Rand führt dich durch ein erfundenes Spiel, von der Einladung bis zum Finale. Zeig sie deinem Gast nicht, sie verrät das Finale.
+Öffne `/demo` unter der Adresse, die der Befehl ausgibt.
 
 Ein eigenes Spiel braucht zusätzlich PHP ab 8.4 mit SQLite und mbstring sowie Composer. In einem zweiten Terminal:
 

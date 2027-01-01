@@ -163,6 +163,7 @@
     "keptSecret": "Your own wish remains your secret."
   },
   "credit": {
+    "unofficial": "Unofficial fan project.",
     "owl": "Owl based on",
     "name": "“Snowy Owl” by Lilly!",
     "changed": "modified"
@@ -257,6 +258,7 @@
     "tips": "Guesses",
     "book": "Book",
     "finale": "Finale",
+    "code": "Code",
     "evenings": [
       {
         "sentences": ["You crushed my hand when the first spell was cast.", "The popcorn was gone after ten minutes."],

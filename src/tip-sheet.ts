@@ -108,7 +108,7 @@ export function createTipSheet(
       const error = element('p', 'tip-error');
       error.role = 'alert';
       const picture = element('img');
-      Object.assign(picture, { src: '/textures/seal.webp', alt: '', width: 512, height: 512 });
+      Object.assign(picture, { src: `${import.meta.env.BASE_URL}textures/seal.webp`, alt: '', width: 512, height: 512 });
       const seal = element('button', 'accept', picture, element('span', '', kind === 'tips' ? TEXT.tips.seal : TEXT.tips.sealSolution));
       seal.type = 'button';
       seal.addEventListener('click', async () => {

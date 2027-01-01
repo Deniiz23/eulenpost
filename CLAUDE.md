@@ -8,6 +8,7 @@ Animierte Einladung und danach Tippspiel für zwei Personen, die eine Serie zusa
 - `npm run api`: Server des Tippspiels für den Entwicklungsserver. Braucht `composer --working-dir=api install`. Danach unter `/setup` das Spiel anlegen und einen der persönlichen Links öffnen
 - `npm test`: Vitest
 - `npm run build`: Typprüfung und Build nach `dist/`
+- `npm run build:demo`: die öffentliche Demo nach `dist-demo/`, unter `/eulenpost/` und ohne `/setup`. GitHub Actions veröffentlicht sie bei jedem Merge nach `main` unter https://deniiz23.github.io/eulenpost/demo. In TypeScript Dateien aus `public/` deshalb nur über `import.meta.env.BASE_URL` laden, in HTML und CSS setzt Vite den Pfad selbst ein
 - `npm run check`: Tests (Vitest und PHPUnit) und Build. Läuft auch in GitHub Actions, bei jedem Push auf `main` und jedem Pull Request
 - `npm run e2e`: baut die App und spielt sie in WebKit durch, stumm und mit eigener leerer Datenbank: Einladung, ein Abend, die Demo, das ganze Finale und seine Ausfälle (`e2e/`). Dauert gut vier Minuten, deshalb nicht Teil von `check`. Vor jedem Pull Request, der Szene, Ablauf oder Tippspiel ändert. Beim ersten Mal vorher `npx playwright install webkit`
 - `docker compose -f deploy/compose.yaml up -d`: liefert den Build samt Tippspiel aus. Vorher `npm run build` und `composer --working-dir=api install --no-dev`

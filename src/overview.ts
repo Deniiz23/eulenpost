@@ -72,7 +72,7 @@ export function createOverview(game: () => Game | undefined) {
       button.classList.toggle('is-over', isOver);
       if (solved.includes(i)) button.dataset.house = game()!.winners(i).join(' ');
       else delete button.dataset.house;
-      button.querySelector('img')!.src = isOver ? '/textures/candle-stub.webp' : '/textures/candle.webp';
+      button.querySelector('img')!.src = `${import.meta.env.BASE_URL}textures/${isOver ? 'candle-stub' : 'candle'}.webp`;
       button.classList.toggle('is-next', i === over);
     });
     return Math.min(over, EVENINGS.length - 1);

@@ -31,6 +31,9 @@ const CANDLES = { wait: 0.7, each: 0.24 };
 /** What the stroke through an evening behind us sounds like. The stylesheet draws it as long. */
 const STROKE = { letters: 12, seconds: 0.55 };
 
+// The public demo has no server, so there is nothing else to see.
+if (import.meta.env.MODE === 'demo' && DEMO === null) location.replace('demo');
+
 translatePage();
 
 const startButton = query<HTMLButtonElement>('#start');

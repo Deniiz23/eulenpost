@@ -57,10 +57,10 @@ export function createGameTable(first: GameState, { onChange, onOpen, onTurn, on
     page.style.setProperty(`--house-${player}`, GLOWS[gems]);
     const glass = (template.content.cloneNode(true) as DocumentFragment).querySelector('figure')!;
     // WebKit does not paint a mask that arrives after the first frame.
-    const showStones = () => glass.style.setProperty('--stones', `url(/textures/hourglass-${gems}.webp)`);
+    const showStones = () => glass.style.setProperty('--stones', `url(${import.meta.env.BASE_URL}textures/hourglass-${gems}.webp)`);
     glass.querySelector('.gems-filling')!.addEventListener('load', showStones, { once: true });
-    for (const image of glass.querySelectorAll<HTMLImageElement>('.gems-filling')) image.src = `/textures/hourglass-${gems}.webp`;
-    for (const image of glass.querySelectorAll<HTMLImageElement>('.gems-heap')) image.src = `/textures/hourglass-${gems}-top.webp`;
+    for (const image of glass.querySelectorAll<HTMLImageElement>('.gems-filling')) image.src = `${import.meta.env.BASE_URL}textures/hourglass-${gems}.webp`;
+    for (const image of glass.querySelectorAll<HTMLImageElement>('.gems-heap')) image.src = `${import.meta.env.BASE_URL}textures/hourglass-${gems}-top.webp`;
     glass.querySelector('.hourglass-name')!.textContent = state.names[player]!;
     query('#scores')[player === 0 ? 'prepend' : 'append'](glass);
     return glass;

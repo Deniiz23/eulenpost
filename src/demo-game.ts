@@ -60,7 +60,7 @@ export function begin(name: string | null, now: Date): Saved {
         tips: [choose((j) => j < hits[HOST]!), isOver || (isKnown && sealed) ? choose((j) => j >= questions.length - hits[ME]!) : null],
         solution: isOver ? choose(() => true) : null,
         sentences: isOver ? [...sentences] : [null, null],
-        photos: [isOver && i + 1 === demo.photo.evening ? demo.photo.src : null, null],
+        photos: [isOver && i + 1 === demo.photo.evening ? import.meta.env.BASE_URL + demo.photo.src : null, null],
         questions: [isKnown ? question : null, null],
         answers: [null, isOver ? reply : null],
       };
